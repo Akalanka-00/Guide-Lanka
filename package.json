@@ -1,23 +1,24 @@
 {
   "name": "guide-lanka",
-  "version": "1.0.0",
-  "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
-    "preview": "astro preview",
-    "test": "node --experimental-strip-types --no-warnings --test tests/check.test.ts",
-    "launch-check": "node scripts/launch-check.mjs"
-  },
+  "private": true,
+  "version": "2.0.0",
   "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
   "dependencies": {
-    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/stick-no-bills": "^6.0.0",
     "@fontsource-variable/yaldevi": "^6.0.0",
-    "@fontsource/stick-no-bills": "^6.0.0",
-    "astro": "^7.3.8"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "topojson-client": "^3.1.0",
-    "world-atlas": "^2.0.2"
-  },
-  "private": true
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
 }
