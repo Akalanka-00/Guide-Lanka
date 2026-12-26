@@ -59,41 +59,27 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
   opacity: 0; transition: opacity 1.4s ease; animation: drift 14s ease-out both paused;
 }
 .slides .is-current { opacity: 1; animation-play-state: running; }
-.is-paused .slides img { animation-play-state: paused; }
 @keyframes drift { from { transform: scale(1.09); } to { transform: scale(1); } }
 
-.caption { position: absolute; left: var(--pad); right: var(--pad); bottom: 7.5rem; pointer-events: none; animation: arrive 0.9s 0.25s ease-out both; }
+.caption { position: absolute; left: var(--pad); right: var(--pad); bottom: 5.5rem; pointer-events: none; animation: arrive 0.9s 0.25s ease-out both; }
 .caption h1 { font: 700 clamp(4.25rem, 13vw, 12rem) / 0.86 var(--display); text-shadow: var(--shade); margin-left: -0.03em; padding-bottom: 0.1em; }
 .caption p { max-width: 40rem; text-wrap: balance; margin-top: 0.9rem; font-size: clamp(1.125rem, 1.6vw, 1.4rem); line-height: 1.4; text-shadow: var(--shade); }
 @keyframes arrive { from { opacity: 0; } }
 
-.controls {
-  position: absolute; inset: auto var(--pad) 1.1rem;
-  display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0.7rem 2rem;
+.dots { position: absolute; left: 50%; bottom: 1.25rem; translate: -50%; display: flex; }
+.dots button { display: grid; place-items: center; width: 2rem; height: 2.75rem; }
+.dots button::before {
+  content: ''; width: 0.6rem; height: 0.6rem; border-radius: 50%;
+  background: rgb(255 255 255 / 0.55); transition: background 0.3s, scale 0.3s;
 }
-.buttons { display: flex; margin-left: -0.6rem; }
-.buttons button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; }
-.buttons button:hover { color: var(--sun); }
-.buttons svg { width: 1.6rem; }
-.controls ol { display: flex; gap: 0.75rem; }
-.controls li { flex: 1; min-width: 0; }
-.controls li button { display: block; width: 100%; padding: 0.6rem 0; text-align: left; }
-.track { display: block; height: 3px; background: rgb(255 255 255 / 0.4); overflow: hidden; }
-.fill { display: block; height: 100%; background: var(--sun); transform-origin: left; animation: fill 7s linear both; }
-.is-paused .fill { animation-play-state: paused; }
-@keyframes fill { from { transform: scaleX(0); } }
-.label { display: block; margin-top: 0.5rem; font-size: 1rem; line-height: 1.2; white-space: nowrap; opacity: 0.85; }
-.controls li button:hover .label, [aria-current] .label { opacity: 1; }
-[aria-current] .label { color: var(--sun); }
+.dots button:hover::before { background: var(--white); }
+.dots [aria-current]::before { background: var(--sun); scale: 1.35; }
 
 /* Pages that are not built yet */
 .coming { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 1.1rem; padding: 7rem var(--pad) 4rem; }
 .coming h1 { font: 700 clamp(3.5rem, 10vw, 9rem) / 0.9 var(--display); }
 .coming p { max-width: 34rem; font-size: 1.25rem; }
 .coming a { padding-block: 0.6rem; text-decoration-color: var(--sun); text-decoration-thickness: 3px; text-underline-offset: 0.4em; }
-
-/* The names no longer fit under the bars */
-@media (max-width: 64rem) { .label { display: none; } }
 
 @media (max-width: 50rem) {
   .menu-button { display: block; position: relative; z-index: 1; min-height: 2.75rem; padding-inline: 0.5rem; margin-right: -0.5rem; text-shadow: var(--shade); }
@@ -108,15 +94,12 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
   .places ul { position: static; padding: 0 0 0.75rem; }
   .places li button { padding: 0.65rem 0; font-size: 1.125rem; }
 
-  .caption { bottom: 8.75rem; }
-  .controls { grid-template-columns: auto 1fr; gap: 0.2rem 1rem; }
-  .controls ol { grid-column: 1 / -1; grid-row: 1; gap: 0.4rem; }
-  .controls li button { padding: 1.25rem 0; }
+  .caption { bottom: 5.25rem; }
 }
 
 @media (max-height: 34rem) and (min-width: 40rem) {
   .carousel { min-height: 22rem; }
-  .caption { bottom: 5.5rem; }
+  .caption { bottom: 4.5rem; }
   .caption h1 { font-size: 5rem; }
 }
 

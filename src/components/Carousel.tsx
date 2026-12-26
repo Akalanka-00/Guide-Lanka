@@ -1,20 +1,28 @@
-import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { places } from '../places';
 
 type Props = { index: number; onChange: (index: number) => void };
 
 const SWIPE_DISTANCE = 45;
+const SLIDE_TIME = 7000;
 const wrap = (index: number) => (index + places.length) % places.length;
 
 export function Carousel({ index, onChange }: Props) {
-  // People who ask for less motion start with the slideshow paused.
-  const [playing, setPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  // Hovering the dots or moving to them with the keyboard holds the current place.
+  const [held, setHeld] = useState(false);
   const [loaded, setLoaded] = useState<ReadonlySet<string>>(new Set());
   const dragStart = useRef<{ x: number; y: number } | null>(null);
   const place = places[index]!;
   const ready = loaded.has(place.id);
 
   const go = (step: number) => onChange(wrap(index + step));
+
+  useEffect(() => {
+    // People who ask for less motion change the photos themselves.
+    if (held || !ready || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const timer = window.setTimeout(() => onChange(wrap(index + 1)), SLIDE_TIME);
+    return () => window.clearTimeout(timer);
+  }, [held, ready, index, onChange]);
 
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key === 'ArrowRight') go(1);
@@ -31,7 +39,7 @@ export function Carousel({ index, onChange }: Props) {
 
   return (
     <section
-      className={playing ? 'carousel' : 'carousel is-paused'}
+      className="carousel"
       aria-roledescription="carousel"
       aria-label="Places to see in Sri Lanka"
       onKeyDown={onKeyDown}
@@ -64,39 +72,27 @@ export function Carousel({ index, onChange }: Props) {
         })}
       </div>
 
-      <div className="caption" key={place.id} aria-live={playing ? 'off' : 'polite'}>
+      <div className="caption" key={place.id} aria-live={held ? 'polite' : 'off'}>
         <h1>{place.name}</h1>
         <p>{place.text}</p>
       </div>
 
-      <div className="controls">
-        <div className="buttons">
-          <button type="button" aria-label="Previous place" onClick={() => go(-1)}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg>
-          </button>
-          <button type="button" aria-label={playing ? 'Pause slideshow' : 'Play slideshow'} onClick={() => setPlaying(!playing)}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d={playing ? 'M9 6v12M15 6v12' : 'M8 5.5v13l10-6.5z'} />
-            </svg>
-          </button>
-          <button type="button" aria-label="Next place" onClick={() => go(1)}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
-          </button>
-        </div>
-
-        <ol>
-          {places.map((item, i) => (
-            <li key={item.id}>
-              <button type="button" aria-label={`Show ${item.name}`} aria-current={i === index || undefined} onClick={() => onChange(i)}>
-                <span className="track">
-                  {/* The bar filling up is the timer: when it ends, the next place shows. */}
-                  {i === index && ready && <span className="fill" onAnimationEnd={() => go(1)} />}
-                </span>
-                <span className="label">{item.name}</span>
-              </button>
-            </li>
-          ))}
-        </ol>
+      <div
+        className="dots"
+        onPointerEnter={(event) => event.pointerType === 'mouse' && setHeld(true)}
+        onPointerLeave={() => setHeld(false)}
+        onFocus={(event) => event.target.matches(':focus-visible') && setHeld(true)}
+        onBlur={() => setHeld(false)}
+      >
+        {places.map((item, i) => (
+          <button
+            key={item.id}
+            type="button"
+            aria-label={`Show ${item.name}`}
+            aria-current={i === index || undefined}
+            onClick={() => onChange(i)}
+          />
+        ))}
       </div>
     </section>
   );
