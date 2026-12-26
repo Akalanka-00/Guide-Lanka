@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type WheelEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { places } from '../places';
 
@@ -13,9 +13,11 @@ type Props = { index: number; onChange: (index: number) => void };
 type Phase = 'fade' | 'drag' | 'settle' | 'reset';
 
 const SLIDE_TIME = 7000;
-const SETTLE_TIME = 450; // same as the transition in styles.css
+const SETTLE_TIME = 800; // same as the transition in styles.css
 const DRAG_START = 8;
 const FLICK_SPEED = 0.4; // pixels per millisecond
+const TOUCHPAD_DISTANCE = 40;
+const TOUCHPAD_PAUSE = 160; // no movement for this long means the touchpad swipe is over
 
 const count = places.length;
 const wrap = (index: number) => (index + count) % count;
@@ -28,6 +30,7 @@ export function Carousel({ index, onChange }: Props) {
   const [swiped, setSwiped] = useState<{ index: number; step: number } | null>(null);
   const root = useRef<HTMLElement>(null);
   const drag = useRef<{ id: number; x: number; y: number; time: number; active: boolean } | null>(null);
+  const touchpad = useRef({ x: 0, done: false, timer: 0 });
   const settleTimer = useRef(0);
   const place = places[index]!;
   const ready = loaded.has(place.id);
@@ -108,6 +111,19 @@ export function Carousel({ index, onChange }: Props) {
     else settle(far || flicked ? (x < 0 ? 1 : -1) : 0, x);
   };
 
+  // A two-finger swipe on a touchpad arrives as sideways scrolling. One swipe moves one place.
+  const onWheel = (event: WheelEvent) => {
+    if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+    const swipe = touchpad.current;
+    window.clearTimeout(swipe.timer);
+    swipe.timer = window.setTimeout(() => (touchpad.current = { x: 0, done: false, timer: 0 }), TOUCHPAD_PAUSE);
+    if (swipe.done) return;
+    swipe.x += event.deltaX;
+    if (Math.abs(swipe.x) < TOUCHPAD_DISTANCE) return;
+    swipe.done = true;
+    settle(swipe.x > 0 ? 1 : -1, 0);
+  };
+
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key === 'ArrowRight') settle(1, 0);
     if (event.key === 'ArrowLeft') settle(-1, 0);
@@ -121,6 +137,7 @@ export function Carousel({ index, onChange }: Props) {
       aria-roledescription="carousel"
       aria-label="Places to see in Sri Lanka"
       onKeyDown={onKeyDown}
+      onWheel={onWheel}
     >
       <div
         className="slides"

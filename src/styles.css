@@ -9,7 +9,8 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+/* overscroll: a sideways touchpad swipe changes the photo instead of going back a page */
+html { -webkit-text-size-adjust: 100%; overscroll-behavior-x: none; }
 body { margin: 0; background: var(--deep); color: var(--white); font: 500 1.0625rem/1.5 var(--text); }
 h1, p, ul, ol { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
@@ -70,7 +71,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 [data-phase='drag'] :is(.is-current, .is-side), [data-phase='settle'] :is(.is-current, .is-side) {
   opacity: 1; transform: translateX(calc(var(--side) * 100% + var(--drag, 0px)));
 }
-[data-phase='settle'] :is(.is-current, .is-side) { transition: transform 0.45s cubic-bezier(0.2, 0.75, 0.25, 1); }
+[data-phase='settle'] :is(.is-current, .is-side) { transition: transform 0.8s cubic-bezier(0.35, 0.35, 0.15, 1); }
 @keyframes drift { from { transform: scale(1.09); } to { transform: scale(1); } }
 
 .caption { position: absolute; left: var(--pad); right: var(--pad); bottom: 5.5rem; pointer-events: none; animation: arrive 0.9s 0.25s ease-out both; }
