@@ -8,6 +8,7 @@ const by = (version: string, shareAlike = true) => ({
 
 const commons = (name: string) => `https://commons.wikimedia.org/wiki/File:${name}`;
 
+// The credits are not shown on the site yet. The photo licences require them, so add them back.
 const list = [
   {
     id: 'sigiriya',

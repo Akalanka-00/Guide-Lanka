@@ -97,11 +97,6 @@ export function Carousel({ index, onChange }: Props) {
             </li>
           ))}
         </ol>
-
-        <p className="credit">
-          Photo: <a href={place.credit.source}>{place.credit.author}</a>,{' '}
-          <a href={place.credit.licenceUrl}>{place.credit.licence}</a>
-        </p>
       </div>
     </section>
   );

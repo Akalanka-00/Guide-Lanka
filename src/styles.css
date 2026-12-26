@@ -62,7 +62,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 .is-paused .slides img { animation-play-state: paused; }
 @keyframes drift { from { transform: scale(1.09); } to { transform: scale(1); } }
 
-.caption { position: absolute; left: var(--pad); right: var(--pad); bottom: 9.5rem; pointer-events: none; animation: arrive 0.9s 0.25s ease-out both; }
+.caption { position: absolute; left: var(--pad); right: var(--pad); bottom: 7.5rem; pointer-events: none; animation: arrive 0.9s 0.25s ease-out both; }
 .caption h1 { font: 700 clamp(4.25rem, 13vw, 12rem) / 0.86 var(--display); text-shadow: var(--shade); margin-left: -0.03em; padding-bottom: 0.1em; }
 .caption p { max-width: 40rem; text-wrap: balance; margin-top: 0.9rem; font-size: clamp(1.125rem, 1.6vw, 1.4rem); line-height: 1.4; text-shadow: var(--shade); }
 @keyframes arrive { from { opacity: 0; } }
@@ -85,8 +85,6 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 .label { display: block; margin-top: 0.5rem; font-size: 1rem; line-height: 1.2; white-space: nowrap; opacity: 0.85; }
 .controls li button:hover .label, [aria-current] .label { opacity: 1; }
 [aria-current] .label { color: var(--sun); }
-.credit { grid-column: 1 / -1; font-size: 0.875rem; text-align: right; opacity: 0.9; }
-.credit a:last-child { white-space: nowrap; }
 
 /* Pages that are not built yet */
 .coming { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 1.1rem; padding: 7rem var(--pad) 4rem; }
@@ -114,12 +112,11 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
   .controls { grid-template-columns: auto 1fr; gap: 0.2rem 1rem; }
   .controls ol { grid-column: 1 / -1; grid-row: 1; gap: 0.4rem; }
   .controls li button { padding: 1.25rem 0; }
-  .credit { grid-column: 2; }
 }
 
 @media (max-height: 34rem) and (min-width: 40rem) {
   .carousel { min-height: 22rem; }
-  .caption { bottom: 7.5rem; }
+  .caption { bottom: 5.5rem; }
   .caption h1 { font-size: 5rem; }
 }
 
