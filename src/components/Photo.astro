@@ -1,0 +1,13 @@
+---
+// Real photos from Wikimedia Commons. Credits live in src/data/photos.json and show on /photos/.
+import { Picture } from 'astro:assets';
+import photos from '../data/photos.json';
+interface Props { id: string; hero?: boolean }
+const { id, hero = false } = Astro.props;
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/photos/*.jpg', { eager: true });
+const src = files[`../assets/photos/${id}.jpg`].default;
+---
+<Picture {src} alt={photos[id as keyof typeof photos].alt} formats={['webp']} quality={hero ? 72 : 70}
+  widths={hero ? [800, 1200, 1600, 2048] : [400, 640, 900]}
+  sizes={hero ? '(max-aspect-ratio: 3/2) 150vh, 100vw' : '(min-width: 62rem) 24rem, (min-width: 40rem) 46vw, 92vw'}
+  loading={hero ? 'eager' : 'lazy'} fetchpriority={hero ? 'high' : 'auto'} class={hero ? 'scene' : 'poster'} />

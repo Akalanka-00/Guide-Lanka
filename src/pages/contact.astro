@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../../site.config.mjs';
+---
+<Base title="Contact" description={`Contact ${site.name} with corrections, questions or suggestions.`}>
+  <div class="page"><h1>Contact</h1>
+    {site.contactEmail
+      ? <p style="margin-top:1.2rem">Email <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>. For a correction, include the page and where you saw the newer information.</p>
+      : <p style="margin-top:1.2rem">A contact address will be added before launch.</p>}
+    <p>We cannot process visas, book trains or change reservations. For visa problems, contact the Department of Immigration and Emigration through <a href="https://eta.gov.lk/slvisa/">eta.gov.lk</a>.</p>
+  </div>
+</Base>

@@ -1,0 +1,19 @@
+---
+import Base from '../../layouts/Base.astro';
+import SeasonMap from '../../components/SeasonMap.astro';
+import { months } from '../../data/months';
+---
+<Base title="Best time to visit Sri Lanka, month by month" description="See where in Sri Lanka is usually dry in each month, with a season map covering the south coast, east coast, hills and ancient cities.">
+  <SeasonMap live>
+    <h1>When to visit Sri Lanka</h1>
+    <p class="season-lede">For one trip that covers the most ground, choose February or March. For east coast beaches, choose May to September.</p>
+  </SeasonMap>
+  <div class="page">
+    <h2 style="margin-top:0">How the two monsoons work</h2>
+    <p>The south-west monsoon, from about May to September, wets Colombo, Galle and the western hills. The mountains block much of that rain, so the east coast stays dry. From about December to February the wind reverses, and rain falls on the north and east while the south coast is sunny.</p>
+    <p>Between them, in April and again in October and November, thunderstorms can form anywhere. October and November are the wetter of the two gaps.</p>
+    <p>The map shows typical patterns, not a forecast. A dry month can have a wet week, so check the forecast from Sri Lanka’s Department of Meteorology before a long drive or boat trip.</p>
+    <h2>Every month in one line</h2>
+    <ul>{months.map((m) => <li><a href={`/when-to-visit/${m.slug}/`}>{m.name}</a>: {m.head}</li>)}</ul>
+  </div>
+</Base>

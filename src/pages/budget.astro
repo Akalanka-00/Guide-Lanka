@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro';
+const sites = [['Sigiriya', 35], ['Polonnaruwa', 30], ['Anuradhapura', 30], ['Dambulla cave temple', 8], ['Safari: park ticket and shared jeep', 60]] as const;
+const daily = [['room', 'Room per night, for the group'], ['food', 'Food and drink per person, per day'], ['move', 'Transport per day, for the group'], ['extra', 'Extras per person, per day']];
+---
+<Base title="Sri Lanka budget planner" description="Work out what a Sri Lanka trip will cost. Set days, travellers, style and paid sites, then change any number to match your own quotes.">
+  <div class="page">
+    <h1>Sri Lanka budget planner</h1>
+    <p style="margin-top:1rem">Choose a travel style to fill in starting numbers, then replace them with real quotes as you book. All amounts are in US dollars and do not include flights or visa fees.</p>
+    <form class="planner" id="planner">
+      <fieldset><legend>Your trip</legend>
+        <label class="row">Nights<input type="number" name="nights" min="1" max="90" value="10" inputmode="numeric" /></label>
+        <label class="row">Travellers<input type="number" name="people" min="1" max="20" value="2" inputmode="numeric" /></label>
+      </fieldset>
+      <fieldset><legend>Travel style</legend><div class="choices">
+        <label><input type="radio" name="style" value="low" />Guesthouses and buses</label>
+        <label><input type="radio" name="style" value="mid" checked />Mid-range with a driver some days</label>
+        <label><input type="radio" name="style" value="high" />Comfort with a private driver</label>
+      </div></fieldset>
+      <fieldset><legend>Daily costs</legend>
+        {daily.map(([n, l]) => <label class="row">{l}<input type="number" name={n} min="0" max="5000" value="0" inputmode="decimal" /></label>)}
+      </fieldset>
+      <fieldset><legend>Paid sites, per adult</legend>
+        {sites.map(([l, c], i) => <label class="check"><input type="checkbox" name="site" value={c} checked={i === 0 || i === 4} />{l}, about ${c}</label>)}
+      </fieldset>
+      <div class="total" aria-live="polite"><p>Estimated trip total</p><strong id="sum">…</strong><p id="split"></p></div>
+    </form>
+    <h2>Where the numbers come from</h2>
+    <p>The daily costs are our planning assumptions, not quotes, and room prices rise sharply from late December to March. Site prices are approximate and explained in the <a href="/guides/sri-lanka-entry-fees/">entry fee guide</a>.</p>
+    <h2>Three ways to spend less</h2>
+    <ul><li>Share a driver. The price is per car, so four people pay half as much each as two. <a href="/quote/">Check the quote</a> before you agree.</li><li>Choose one ancient city instead of both.</li><li>Travel in early December or late April, on either side of the south coast’s peak.</li></ul>
+  </div>
+</Base>
+<script>
+  const f = document.getElementById('planner') as HTMLFormElement;
+  const styles: Record<string, Record<string, number>> = {
+    low: { room: 25, food: 12, move: 8, extra: 5 },
+    mid: { room: 60, food: 25, move: 35, extra: 12 },
+    high: { room: 160, food: 45, move: 75, extra: 25 },
+  };
+  const field = (n: string) => f.elements.namedItem(n) as HTMLInputElement;
+  const num = (n: string) => Math.min(Number(field(n).max), Math.max(Number(field(n).min), Number(field(n).value) || 0));
+  const usd = (n: number) => '$' + Math.round(n).toLocaleString('en-US');
+  const fill = () => Object.entries(styles[new FormData(f).get('style') as string]).forEach(([k, v]) => (field(k).value = String(v)));
+  function sum() {
+    const n = num('nights'), p = num('people');
+    const sites = new FormData(f).getAll('site').reduce((a, v) => a + Number(v), 0) * p;
+    const total = n * (num('room') + num('move') + p * (num('food') + num('extra'))) + sites;
+    document.getElementById('sum')!.textContent = usd(total);
+    document.getElementById('split')!.textContent = `${usd(total / p)} per person, including ${usd(sites / p)} each for paid sites.`;
+  }
+  f.addEventListener('input', (e) => { if ((e.target as HTMLInputElement).name === 'style') fill(); sum(); });
+  // Snap out-of-range entries to the nearest allowed value once the field is left
+  f.addEventListener('change', (e) => { const t = e.target as HTMLInputElement; if (t.type === 'number') { t.value = String(num(t.name)); sum(); } });
+  f.addEventListener('submit', (e) => e.preventDefault());
+  // The trip checker links here with the number of nights
+  const n = Number(new URLSearchParams(location.search).get('nights'));
+  if (n > 0) { field('nights').value = String(n); field('nights').value = String(num('nights')); }
+  fill(); sum();
+</script>

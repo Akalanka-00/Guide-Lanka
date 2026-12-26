@@ -1,0 +1,9 @@
+---
+import { getCollection } from 'astro:content';
+const { heading = 'h3' } = Astro.props;
+const H = heading;
+const guides = (await getCollection('guides')).sort((a, b) => a.data.order - b.data.order);
+---
+<ul class="guide-list">
+  {guides.map((g) => <li><H style="font-size:1.5rem"><a href={`/guides/${g.id}/`}>{g.data.title}</a></H><p>{g.data.short}</p></li>)}
+</ul>

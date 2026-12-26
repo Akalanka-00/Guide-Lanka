@@ -1,0 +1,58 @@
+{
+  "opening": {
+    "name": "Nine Arch Bridge near Ella",
+    "alt": "A blue train curving over the Nine Arch Bridge through misty forest near Ella",
+    "by": "Malake100",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:The_nine_arch.jpg"
+  },
+  "ella": {
+    "name": "Nine Arch Bridge, Ella",
+    "alt": "A train crossing the tall stone arches of Nine Arch Bridge in Ella",
+    "by": "Dilshan255",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Nine_Arch_Bridge_in_Ella.jpg"
+  },
+  "sigiriya": {
+    "name": "Sigiriya under a soft sky",
+    "alt": "Sigiriya rock rising above misty forest",
+    "by": "Vishwa Navod Gunawickrama",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Sigiriya_Rock_Beautiful_veiw.jpg"
+  },
+  "galle": {
+    "name": "Galle lighthouse",
+    "alt": "White lighthouse and palms above the stone walls of Galle Fort",
+    "by": "Samal Nadeeshan",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Lighthouse_Galle,_Sri_Lanka.jpg"
+  },
+  "mirissa": {
+    "name": "Palms at Mirissa",
+    "alt": "Tall palms in front of blue sea and waves at Mirissa",
+    "by": "Swanthika",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Calm_seas_of_mirissa.jpg"
+  },
+  "kandy": {
+    "name": "Temple of the Tooth, Kandy",
+    "alt": "White octagonal tower of the Temple of the Tooth in Kandy",
+    "by": "Армонд",
+    "licence": "Public domain",
+    "licenceUrl": "",
+    "source": "https://commons.wikimedia.org/wiki/File:Sri_Dalada_Maligawa_2010-01.JPG"
+  },
+  "trincomalee": {
+    "name": "Pigeon Island, near Trincomalee",
+    "alt": "White sand and clear water at Pigeon Island near Trincomalee",
+    "by": "Luboš Holič",
+    "licence": "CC BY-SA 3.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Pigeon_Island_Nature_Trail,_Sri_Lanka_-_panoramio.jpg"
+  }
+}

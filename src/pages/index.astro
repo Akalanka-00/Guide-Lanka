@@ -1,0 +1,86 @@
+---
+import Base from '../layouts/Base.astro';
+import TripCheck from '../components/TripCheck.astro';
+import Today from '../components/Today.astro';
+import Photo from '../components/Photo.astro';
+import photos from '../data/photos.json';
+import { byId, monthNames } from '../data/stops';
+import { site } from '../../site.config.mjs';
+const cards = [
+  ['galle', '54% of visitors go to the fort', 'Walk the walls at sunset, then stay for the cafés and small beaches nearby.'],
+  ['ella', '53% of visitors go', 'Tea hills, short hikes and the train over Nine Arch Bridge.'],
+  ['sigiriya', '53% of visitors go', 'A rock palace above the forest. Be there when the gate opens.'],
+  ['kandy', '51% visit the temple', 'The Temple of the Tooth, a lake and the road into the hills.'],
+  ['mirissa', '34% of visitors go', 'Palm beaches and whale boats, best from December to April.'],
+  ['trincomalee', '10% of visitors go', 'Calm, shallow sea from May to September, when the south is rough.'],
+];
+const stages = [
+  ['Before you book', [['When is the beach dry?', '/when-to-visit/'], ['What will it really cost?', '/budget/'], ['Is a 10-day route enough?', '/guides/sri-lanka-10-day-itinerary/']]],
+  ['Before you fly', [['Do I need a visa?', '/guides/sri-lanka-visa-eta/'], ['Is the Ella train running?', '/guides/kandy-to-ella-train/'], ['Is this driver’s price fair?', '/quote/']]],
+  ['While you are there', [['Which tickets are worth it?', '/guides/sri-lanka-entry-fees/'], ['Which safari should I choose?', '/guides/best-safari-sri-lanka/']]],
+  ['Going home', [['When should I leave for the airport?', '/going-home/']]],
+] as const;
+---
+<Base title={`${site.name}: where to go in Sri Lanka, and when`} description={site.description} schema={{ '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, url: site.url }}>
+  <section class="opening">
+    <Photo id="opening" hero />
+    <div class="wrap">
+      <h1>Wake up in Sri Lanka</h1>
+      <p>Rock palaces, tea hills, slow trains and warm sea, all on one island. Find where it is at its best when you visit.</p>
+      <p class="acts"><button type="button" class="button sun" data-to="places">See where to go</button><button type="button" class="button clear" data-to="check">Check my trip</button></p>
+    </div>
+    <a class="credit" href="/photos/">{photos.opening.name}. Photo by {photos.opening.by}</a>
+  </section>
+  <section class="section wrap" id="places">
+    <div class="places-head"><h2><label for="see-month">Where to go in</label> <select id="see-month">{monthNames.map((m, i) => <option value={i}>{m}</option>)}</select></h2>
+      <button type="button" class="button small" id="my-trip" data-to="check" hidden></button></div>
+    <ul class="cards">
+      {cards.map(([id, share, text]) => <li data-id={id} data-r={byId[id].r}>
+        <Photo id={id} /><div><p class="season-tag" hidden></p><h3>{byId[id].name}</h3><p>{text}</p><p class="share">{share}</p><button type="button" class="ghost">Add to my trip</button></div>
+      </li>)}
+    </ul>
+    <p class="note">Visitor shares come from the <a href="https://www.sltda.gov.lk/storage/common_media/SurveyReport2024-2025.pdf">Sri Lanka Tourism exit survey, 2024–25</a>. <a href="/photos/">Photo credits</a>.</p>
+  </section>
+  <TripCheck />
+  <section class="quote-band"><div class="wrap">
+    <div><h2>Got a price from a driver?</h2>
+      <p>Most quotes leave something out. Paste yours to see what is missing, how it compares with published prices, and what to ask next.</p>
+      <a class="button" href="/quote/">Check a quote</a></div>
+    <figure><blockquote>Hello! 7 days, car and driver, $630. Fuel included. Thank you.</blockquote>
+      <ul><li class="y">$90 a day is inside the published range</li><li class="n">Who pays the expressway tolls?</li><li class="n">Who pays for the driver’s room and meals?</li><li class="n">Is there a distance limit?</li></ul><figcaption>Example message</figcaption></figure>
+  </div></section>
+  <Today />
+  <section class="section wrap"><h2>Questions at each stage</h2>
+    <div class="stages">{stages.map(([t, links]) => <div><h3>{t}</h3><ul>{links.map(([l, h]) => <li><a href={h}>{l}</a></li>)}</ul></div>)}</div>
+  </section>
+</Base>
+<script>
+  import { byId } from '../data/stops';
+  import type { Trip } from '../lib/trip';
+  const words = ['Usually wet', 'Mixed weather', 'Usually dry'];
+  const cards = [...document.querySelectorAll<HTMLElement>('.cards > li')], list = document.querySelector('.cards')!;
+  const pick = document.getElementById('see-month') as HTMLSelectElement, mine = document.getElementById('my-trip')!;
+  let trip: Trip = { month: 0, legs: [] }, own = false;
+  function paint(sort: boolean) {
+    const m = Number(pick.value);
+    cards.forEach((c) => {
+      const r = Number(c.dataset.r![m]), tag = c.querySelector<HTMLElement>('.season-tag')!, b = c.querySelector('button')!, inside = own && trip.legs.some((l) => l.id === c.dataset.id);
+      tag.hidden = false; tag.textContent = words[r]; tag.className = `season-tag d${r}`;
+      b.textContent = inside ? 'In your trip' : 'Add to my trip'; b.setAttribute('aria-label', `${b.textContent}: ${byId[c.dataset.id!].name}`); b.setAttribute('aria-disabled', String(inside));
+    });
+    // Driest places first for the chosen month
+    if (sort) [...cards].sort((a, b) => Number(b.dataset.r![m]) - Number(a.dataset.r![m])).forEach((c) => list.append(c));
+    mine.hidden = !own || !trip.legs.length; mine.textContent = `Check my trip (${trip.legs.length} ${trip.legs.length === 1 ? 'stop' : 'stops'})`;
+  }
+  pick.value = String(new Date().getMonth()); paint(true);
+  pick.addEventListener('change', () => paint(true));
+  document.addEventListener('trip', (e) => {
+    ({ trip, own } = (e as CustomEvent<{ trip: Trip; own: boolean }>).detail);
+    const moved = own && Number(pick.value) !== trip.month; if (moved) pick.value = String(trip.month);
+    paint(moved);
+  });
+  cards.forEach((c) => c.querySelector('button')!.addEventListener('click', (e) => { if ((e.currentTarget as HTMLElement).getAttribute('aria-disabled') !== 'true') document.dispatchEvent(new CustomEvent('add-stop', { detail: { id: c.dataset.id, month: Number(pick.value) } })); }));
+  // Buttons, not # links, because the part after # stores the visitor's trip
+  document.querySelectorAll<HTMLElement>('[data-to]').forEach((b) => b.addEventListener('click', () => { const t = document.getElementById(b.dataset.to!)!; t.scrollIntoView(); t.tabIndex = -1; t.focus({ preventScroll: true }); }));
+  document.dispatchEvent(new Event('trip-ask')); // the checker may have drawn before this script loaded
+</script>

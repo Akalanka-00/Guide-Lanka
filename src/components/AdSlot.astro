@@ -1,0 +1,14 @@
+---
+// Renders nothing until both the publisher ID and this slot's ID are set in site.config.mjs.
+import { site } from '../../site.config.mjs';
+const { slot } = Astro.props as { slot: 'article' | 'footer' };
+const { client, slots } = site.adsense;
+const id = slots[slot];
+---
+{client && id && import.meta.env.PROD && (
+  <aside class="ad" aria-label="Advertisement">
+    <span>Advertisement</span>
+    <ins class="adsbygoogle" style="display:block" data-ad-client={client} data-ad-slot={id} data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script is:inline>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </aside>
+)}

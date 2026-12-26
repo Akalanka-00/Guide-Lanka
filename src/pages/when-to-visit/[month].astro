@@ -1,0 +1,25 @@
+---
+import Base from '../../layouts/Base.astro';
+import SeasonMap from '../../components/SeasonMap.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { months } from '../../data/months';
+import { placesByRating } from '../../data/places';
+export function getStaticPaths() { return months.map((m) => ({ params: { month: m.slug }, props: { m } })); }
+const { m } = Astro.props;
+const prev = months[(m.i + 11) % 12], next = months[(m.i + 1) % 12];
+const dry = placesByRating(m.i)[0];
+const description = `Sri Lanka in ${m.name}: ${dry.length ? `usually dry in ${dry.slice(0, 3).join(', ')}` : 'no region is reliably dry'}. Weather by region, events, a route and what to pack.`;
+---
+<Base title={`Sri Lanka in ${m.name}: weather and where to go`} description={description}>
+  <SeasonMap month={m.i}><h1>Sri Lanka in {m.name}</h1><p class="season-lede">{m.head}.</p></SeasonMap>
+  <div class="page">
+    {m.body.map((p) => <p>{p}</p>)}
+    <AdSlot slot="article" />
+    <h2>What’s on</h2><ul>{m.on.map((x) => <li>{x}</li>)}</ul>
+    <h2>A route that fits</h2><p>{m.route}</p>
+    <p>The <a href="/guides/sri-lanka-10-day-itinerary/">10-day itinerary</a> has drive times. Check the <a href="/guides/kandy-to-ella-train/">train status</a> before planning the hills by rail.</p>
+    <h2>What to pack</h2><p>{m.pack}</p>
+    <AdSlot slot="footer" />
+    <nav class="pager" aria-label="Other months"><a href={`/when-to-visit/${prev.slug}/`}>{prev.name}</a><a href={`/when-to-visit/${next.slug}/`}>{next.name}</a></nav>
+  </div>
+</Base>
