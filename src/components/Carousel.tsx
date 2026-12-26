@@ -1,78 +1,164 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
+import { flushSync } from 'react-dom';
 import { places } from '../places';
 
 type Props = { index: number; onChange: (index: number) => void };
 
-const SWIPE_DISTANCE = 45;
+/**
+ * fade: photos cross-fade (auto-play, dots, navbar)
+ * drag: photos sit side by side and follow the finger
+ * settle: they glide to their resting place after the finger lifts
+ * reset: the side photos are hidden again, without a fade
+ */
+type Phase = 'fade' | 'drag' | 'settle' | 'reset';
+
 const SLIDE_TIME = 7000;
-const wrap = (index: number) => (index + places.length) % places.length;
+const SETTLE_TIME = 450; // same as the transition in styles.css
+const DRAG_START = 8;
+const FLICK_SPEED = 0.4; // pixels per millisecond
+
+const count = places.length;
+const wrap = (index: number) => (index + count) % count;
 
 export function Carousel({ index, onChange }: Props) {
   // Hovering the dots or moving to them with the keyboard holds the current place.
   const [held, setHeld] = useState(false);
   const [loaded, setLoaded] = useState<ReadonlySet<string>>(new Set());
-  const dragStart = useRef<{ x: number; y: number } | null>(null);
+  const [phase, setPhase] = useState<Phase>('fade');
+  const [swiped, setSwiped] = useState<{ index: number; step: number } | null>(null);
+  const root = useRef<HTMLElement>(null);
+  const drag = useRef<{ id: number; x: number; y: number; time: number; active: boolean } | null>(null);
+  const settleTimer = useRef(0);
   const place = places[index]!;
   const ready = loaded.has(place.id);
 
-  const go = (step: number) => onChange(wrap(index + step));
-
   useEffect(() => {
     // People who ask for less motion change the photos themselves.
-    if (held || !ready || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (held || !ready || phase !== 'fade' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const timer = window.setTimeout(() => onChange(wrap(index + 1)), SLIDE_TIME);
     return () => window.clearTimeout(timer);
-  }, [held, ready, index, onChange]);
+  }, [held, ready, phase, index, onChange]);
 
-  const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key === 'ArrowRight') go(1);
-    if (event.key === 'ArrowLeft') go(-1);
+  useEffect(() => {
+    if (phase !== 'reset') return;
+    // Wait until the side photos are hidden before fades are allowed again.
+    const frame = requestAnimationFrame(() => setPhase('fade'));
+    return () => cancelAnimationFrame(frame);
+  }, [phase]);
+
+  useEffect(() => setSwiped((last) => (last?.index === index ? last : null)), [index]);
+  useEffect(() => () => window.clearTimeout(settleTimer.current), []);
+
+  // Set directly on the element, so following the finger does not re-render the page.
+  const moveTo = (x: number) => {
+    const width = root.current!.clientWidth;
+    root.current!.style.setProperty('--drag', `${x}px`);
+    root.current!.style.setProperty('--away', String(Math.min(1, (Math.abs(x) / width) * 2)));
   };
 
-  const onPointerUp = (event: PointerEvent) => {
-    const start = dragStart.current;
-    dragStart.current = null;
-    if (!start) return;
+  /** Finishes a swipe that is `x` pixels along: step 1 is the next place, -1 the previous, 0 goes back. */
+  const settle = (step: number, x: number) => {
+    const element = root.current!;
+    window.clearTimeout(settleTimer.current);
+    flushSync(() => {
+      setPhase('drag');
+      if (step) {
+        const next = wrap(index + step);
+        setSwiped({ index: next, step });
+        onChange(next);
+      }
+    });
+    // The new place is the middle one now. Shift everything so the photos stay where the finger left them.
+    moveTo(x + step * element.clientWidth);
+    if (step) element.style.setProperty('--away', '0');
+    void element.offsetWidth;
+    flushSync(() => setPhase('settle'));
+    moveTo(0);
+    settleTimer.current = window.setTimeout(() => setPhase('reset'), SETTLE_TIME);
+  };
+
+  const onPointerDown = (event: PointerEvent) => {
+    if (!event.isPrimary || event.button !== 0) return;
+    drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp, active: false };
+  };
+
+  const onPointerMove = (event: PointerEvent<HTMLElement>) => {
+    const start = drag.current;
+    if (!start || start.id !== event.pointerId) return;
     const x = event.clientX - start.x;
-    if (Math.abs(x) > SWIPE_DISTANCE && Math.abs(x) > Math.abs(event.clientY - start.y)) go(x < 0 ? 1 : -1);
+    if (!start.active) {
+      if (Math.abs(x) < DRAG_START || Math.abs(x) < Math.abs(event.clientY - start.y)) return;
+      start.active = true;
+      event.currentTarget.setPointerCapture(event.pointerId);
+      window.clearTimeout(settleTimer.current);
+      setPhase('drag');
+    }
+    moveTo(x);
+  };
+
+  const endDrag = (event: PointerEvent, cancelled = false) => {
+    const start = drag.current;
+    if (!start || start.id !== event.pointerId) return;
+    drag.current = null;
+    if (!start.active) return;
+    const x = event.clientX - start.x;
+    const far = Math.abs(x) > root.current!.clientWidth * 0.2;
+    const flicked = Math.abs(x) > 25 && Math.abs(x) / Math.max(1, event.timeStamp - start.time) > FLICK_SPEED;
+    if (cancelled) settle(0, 0);
+    else settle(far || flicked ? (x < 0 ? 1 : -1) : 0, x);
+  };
+
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key === 'ArrowRight') settle(1, 0);
+    if (event.key === 'ArrowLeft') settle(-1, 0);
   };
 
   return (
     <section
+      ref={root}
       className="carousel"
+      data-phase={phase}
       aria-roledescription="carousel"
       aria-label="Places to see in Sri Lanka"
       onKeyDown={onKeyDown}
     >
       <div
         className="slides"
-        onPointerDown={(event) => (dragStart.current = { x: event.clientX, y: event.clientY })}
-        onPointerUp={onPointerUp}
-        onPointerCancel={() => (dragStart.current = null)}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={endDrag}
+        onPointerCancel={(event) => endDrag(event, true)}
       >
         {places.map((item, i) => {
-          const near = i === index || i === wrap(index + 1);
-          if (!near && !loaded.has(item.id)) return null;
+          const side = i === wrap(index + 1) ? 1 : i === wrap(index - 1) ? -1 : 0;
+          // The places on each side load as soon as the current photo is there.
+          if (i !== index && !(side && ready) && !loaded.has(item.id)) return null;
+          const className = i === index ? 'slide is-current' : side ? 'slide is-side' : 'slide';
           return (
-            <img
-              key={item.id}
-              className={i === index ? 'is-current' : undefined}
-              alt={item.alt}
-              aria-hidden={i !== index}
-              // The photo is cropped to fill the screen, so tall screens need a wider file.
-              sizes="max(100vw, 150vh)"
-              srcSet={item.srcSet}
-              src={item.src}
-              style={{ objectPosition: item.focus, transformOrigin: item.focus }}
-              fetchPriority={i === index ? 'high' : 'low'}
-              draggable={false}
-              onLoad={() => setLoaded((old) => new Set(old).add(item.id))}
-            />
+            <div key={item.id} className={className} style={{ '--side': side } as CSSProperties}>
+              <img
+                alt={item.alt}
+                aria-hidden={i !== index}
+                // The photo is cropped to fill the screen, so tall screens need a wider file.
+                sizes="max(100vw, 150vh)"
+                srcSet={item.srcSet}
+                src={item.src}
+                style={{ objectPosition: item.focus, transformOrigin: item.focus }}
+                fetchPriority={i === index ? 'high' : 'low'}
+                draggable={false}
+                onLoad={() => setLoaded((old) => new Set(old).add(item.id))}
+              />
+            </div>
           );
         })}
       </div>
 
-      <div className="caption" key={place.id} aria-live={held ? 'polite' : 'off'}>
+      <div
+        className="caption"
+        key={place.id}
+        aria-live={held ? 'polite' : 'off'}
+        style={{ '--from': `${swiped?.index === index ? swiped.step * 5 : 0}rem` } as CSSProperties}
+      >
         <h1>{place.name}</h1>
         <p>{place.text}</p>
       </div>
