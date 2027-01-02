@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { currentMonth, months } from '../months';
+import { currentMonth, months, sources } from '../months';
+
+const link = (id: keyof typeof sources, text = sources[id].name) => <a href={sources[id].url}>{text}</a>;
 
 type PickProps = { pick: (typeof months)[number]['picks'][number]; column: number };
 
@@ -81,23 +83,11 @@ export function MonthPicker() {
         ))}
       </ul>
 
-      <div className="sources">
-        <h3>Sources for {month.name}</h3>
-        <ul>
-          {month.sources.map(({ name, about, url, places }) => (
-            <li key={url}>
-              <a href={url}>
-                {name}, {about}
-              </a>
-              <span>{places.length ? places.join(', ') : 'All places'}</span>
-            </li>
-          ))}
-        </ul>
-        <p>
-          Rainy days are long-term averages from the nearest weather station, not a forecast. Sources read in January
-          2027.
-        </p>
-      </div>
+      <p className="sources">
+        The places and reasons come from {link('rough')}, Lonely Planet ({link('lonely', 'when to go')} and{' '}
+        {link('safari', 'wildlife')}), {link('intrepid')}, {link('parks')} and {link('calendar')}. Rainy days are long-term
+        averages from the nearest weather station in {link('rain')}, not a forecast. All read in January 2027.
+      </p>
     </section>
   );
 }

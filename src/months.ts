@@ -126,41 +126,35 @@ const spots = {
   jaffna: { name: 'Jaffna', station: 'jaffna' },
 } satisfies Record<string, { name: string; station: keyof typeof rainyDays }>;
 
-// All read in January 2027. Each reason below says only what its sources say.
-const sources = {
+// All read in January 2027. Each reason below says only what its sources say. The page shows one
+// note for all of them; the ids after each reason are our own record of where it came from.
+export const sources = {
   rain: {
     name: 'Climates to Travel',
-    about: 'average rain and rainy days',
     url: 'https://www.climatestotravel.com/climate/sri-lanka',
   },
   rough: {
     name: 'Rough Guides',
-    about: 'when to go',
     url: 'https://www.roughguides.com/sri-lanka/when-to-go/',
   },
   lonely: {
     name: 'Lonely Planet',
-    about: 'best times to visit',
     url: 'https://www.lonelyplanet.com/articles/best-time-to-visit-sri-lanka',
   },
   safari: {
     name: 'Lonely Planet',
-    about: 'where to see wildlife',
     url: 'https://www.lonelyplanet.com/articles/where-to-go-safari-sri-lanka',
   },
   intrepid: {
     name: 'Intrepid Travel',
-    about: 'month by month',
     url: 'https://www.intrepidtravel.com/uk/sri-lanka/best-time-to-visit-sri-lanka',
   },
   parks: {
     name: 'Red Dot Tours',
-    about: 'national parks and when to go',
     url: 'https://www.reddottours.com/travel-insights/the-best-national-parks-in-sri-lanka-and-when-to-go',
   },
   calendar: {
     name: 'FantAsia Tours',
-    about: 'activity calendar',
     url: 'https://fantasiatours.com/activity-calendar',
   },
 };
@@ -341,14 +335,6 @@ export const months = list.map(({ name, text, picks }, index) => ({
     weather: weather(rainyDays[spots[id].station][index]!),
     photo: photos.find((place) => place.id === id)!,
   })),
-  sources: (Object.keys(sources) as SourceId[])
-    .map((id) => ({
-      ...sources[id],
-      // The rainfall source is used for every place.
-      places: id === 'rain' ? [] : picks.filter(([, , ...from]) => from.includes(id)).map(([place]) => spots[place].name),
-      used: id === 'rain' || picks.some(([, , ...from]) => from.includes(id)),
-    }))
-    .filter((source) => source.used),
 }));
 
 /** The month it is now in Sri Lanka, 0 to 11. */
