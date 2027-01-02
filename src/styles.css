@@ -109,7 +109,20 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 .picks { display: grid; grid-template-columns: repeat(11, 1fr); gap: 2.75rem clamp(1.25rem, 2vw, 2rem); margin-top: 2.5rem; }
 .picks li { grid-column: span 3; }
 .picks li:is(:first-child, :last-child) { grid-column: span 5; }
-.picks img { display: block; width: 100%; height: clamp(18rem, 32vw, 32rem); object-fit: cover; background: #b9d3cf; }
+.photo {
+  height: clamp(18rem, 32vw, 32rem); overflow: hidden; border-radius: 1.25rem; background: #b9d3cf;
+  clip-path: inset(100% 0 0 round 1.25rem);
+  transition: clip-path 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--column) * 0.12s);
+}
+.photo img {
+  display: block; width: 100%; height: 100%; object-fit: cover; scale: 1.25;
+  transition: scale 1.3s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--column) * 0.12s);
+}
+.is-seen .photo { clip-path: inset(0 round 1.25rem); }
+.is-seen .photo img { scale: 1; }
+@media (hover: hover) {
+  .is-seen .photo:hover img { scale: 1.07; transition: scale 0.8s ease-out; }
+}
 .picks h3 { margin-top: 1rem; font: 700 2.25rem/1 var(--display); }
 .picks p { max-width: 32rem; }
 .picks .weather { margin-block: 0.15rem 0.4rem; font-weight: 700; }
@@ -147,7 +160,8 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
   .picks li, .picks li:is(:first-child, :last-child) { grid-column: auto; }
   .sources li { display: block; }
   .sources span { display: block; }
-  .picks img { height: clamp(14rem, 62vw, 26rem); }
+  .photo { height: clamp(14rem, 62vw, 26rem); }
+  .photo, .photo img { transition-delay: 0s; }
 }
 
 @media (max-height: 34rem) and (min-width: 40rem) {
@@ -160,4 +174,6 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
   .slide img { animation: none; }
   .carousel .slide { transition: none; }
   .caption { animation: none; }
+  .photo, .is-seen .photo { clip-path: none; transition: none; }
+  .photo img, .is-seen .photo:hover img { scale: 1; transition: none; }
 }
