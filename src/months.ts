@@ -15,141 +15,256 @@ const trincomalee = {
   },
 };
 
-// Usual weather, January to December: 2 = usually dry, 1 = mixed, 0 = usually wet.
-// These are long-term patterns from the two monsoons, not forecasts, so they need no updates.
-const weather = {
-  sigiriya: '122122222100',
-  ella: '122112221000',
-  galle: '222200110012',
-  kandy: '222111111001',
-  tea: '222110011001',
-  yala: '122222221101',
-  coast: '222200110012',
-  trincomalee: '012222222100',
+// Average days with rain, January to December, at the nearest weather station in our rainfall source.
+// Long-term averages, not forecasts, so they need no updates.
+const rainyDays = {
+  colombo: [6, 5, 7, 13, 17, 16, 11, 10, 16, 19, 17, 10],
+  hambantota: [5, 4, 4, 7, 7, 6, 4, 6, 8, 10, 13, 9],
+  trincomalee: [8, 5, 4, 4, 4, 2, 3, 4, 6, 13, 18, 15],
+  anuradhapura: [6, 4, 5, 11, 6, 2, 2, 4, 5, 14, 17, 12],
+  jaffna: [4, 2, 4, 6, 4, 2, 2, 4, 5, 12, 17, 12],
+  kandy: [8, 6, 7, 13, 10, 14, 12, 11, 12, 18, 16, 13],
+  nuwaraEliya: [10, 7, 7, 13, 13, 15, 16, 14, 14, 19, 18, 15],
 };
 
-type PlaceId = keyof typeof weather;
-type Pick = [place: PlaceId, reason: string];
+/** Every place a month can suggest. The first three of a month need a photo. */
+const spots = {
+  coast: { name: 'South coast', station: 'colombo' },
+  galle: { name: 'Galle', station: 'colombo' },
+  hikkaduwa: { name: 'Hikkaduwa', station: 'colombo' },
+  negombo: { name: 'Negombo', station: 'colombo' },
+  kandy: { name: 'Kandy', station: 'kandy' },
+  tea: { name: 'Nuwara Eliya', station: 'nuwaraEliya' },
+  ella: { name: 'Ella', station: 'nuwaraEliya' },
+  adamsPeak: { name: 'Adam’s Peak', station: 'nuwaraEliya' },
+  sigiriya: { name: 'Sigiriya', station: 'anuradhapura' },
+  anuradhapura: { name: 'Anuradhapura', station: 'anuradhapura' },
+  polonnaruwa: { name: 'Polonnaruwa', station: 'anuradhapura' },
+  minneriya: { name: 'Minneriya', station: 'anuradhapura' },
+  wilpattu: { name: 'Wilpattu', station: 'anuradhapura' },
+  trincomalee: { name: 'Trincomalee', station: 'trincomalee' },
+  pasikudah: { name: 'Pasikudah', station: 'trincomalee' },
+  arugamBay: { name: 'Arugam Bay', station: 'trincomalee' },
+  yala: { name: 'Yala', station: 'hambantota' },
+  udawalawe: { name: 'Udawalawe', station: 'hambantota' },
+  kumana: { name: 'Kumana', station: 'hambantota' },
+  jaffna: { name: 'Jaffna', station: 'jaffna' },
+} satisfies Record<string, { name: string; station: keyof typeof rainyDays }>;
+
+// All read in January 2027. Each reason below says only what its sources say.
+const sources = {
+  rain: {
+    name: 'Climates to Travel',
+    about: 'average rain and rainy days',
+    url: 'https://www.climatestotravel.com/climate/sri-lanka',
+  },
+  rough: {
+    name: 'Rough Guides',
+    about: 'when to go',
+    url: 'https://www.roughguides.com/sri-lanka/when-to-go/',
+  },
+  lonely: {
+    name: 'Lonely Planet',
+    about: 'best times to visit',
+    url: 'https://www.lonelyplanet.com/articles/best-time-to-visit-sri-lanka',
+  },
+  safari: {
+    name: 'Lonely Planet',
+    about: 'where to see wildlife',
+    url: 'https://www.lonelyplanet.com/articles/where-to-go-safari-sri-lanka',
+  },
+  intrepid: {
+    name: 'Intrepid Travel',
+    about: 'month by month',
+    url: 'https://www.intrepidtravel.com/uk/sri-lanka/best-time-to-visit-sri-lanka',
+  },
+  parks: {
+    name: 'Red Dot Tours',
+    about: 'national parks and when to go',
+    url: 'https://www.reddottours.com/travel-insights/the-best-national-parks-in-sri-lanka-and-when-to-go',
+  },
+  calendar: {
+    name: 'FantAsia Tours',
+    about: 'activity calendar',
+    url: 'https://fantasiatours.com/activity-calendar',
+  },
+};
+
+type SourceId = keyof typeof sources;
+type Pick = [place: keyof typeof spots, reason: string, ...from: SourceId[]];
 
 const list: { name: string; text: string; picks: Pick[] }[] = [
   {
     name: 'January',
-    text: 'The south coast and the hills are usually dry. The east coast can still be wet, with rough sea.',
+    text: 'The south, the west and the hills are in their best season. The east coast can still be wet.',
     picks: [
-      ['coast', 'Calm sea for swimming, and whale-watching boats leave from Mirissa.'],
-      ['tea', 'Clear mornings over the tea hills. Nights can drop below 10°C, so bring a warm layer.'],
-      ['kandy', 'Dry days for the temple and the lake, and an easy stop on the way to the hills.'],
+      ['coast', 'Beach days, and whale-watching boats leave from Mirissa.', 'rough', 'calendar'],
+      ['tea', 'A good time for the tea hills. Nights are about 10°C, so bring a warm layer.', 'rough', 'calendar'],
+      ['kandy', 'One of the best months for the temple city and the hills around it.', 'rough', 'intrepid'],
+      ['galle', 'Warm days for the old fort. The literary festival is in late January or early February.', 'rough', 'intrepid'],
+      ['udawalawe', 'Animals come out to look for water, and elephants are here all year.', 'intrepid', 'parks'],
+      ['hikkaduwa', 'Surf, snorkel and see sea turtles.', 'lonely', 'calendar'],
     ],
   },
   {
     name: 'February',
-    text: 'The driest month for most of the island. It is also one of the busiest, so book early.',
+    text: 'One of the driest months for the whole island. It is also one of the busiest, so book early.',
     picks: [
-      ['sigiriya', 'Dry weather for the climb. Start at opening time, before the heat.'],
-      ['ella', 'A good month for the hill train and walks with clear views.'],
-      ['yala', 'Water levels begin to fall, which brings animals to the pools that are left.'],
+      ['sigiriya', 'Dry weather for the climb, but expect large crowds.', 'intrepid', 'calendar'],
+      ['ella', 'The hill country is in season. Mornings and evenings are cool.', 'rough', 'calendar'],
+      ['yala', 'The drier months begin, and animals are easier to see.', 'parks', 'lonely'],
+      ['coast', 'Dry beach days at Mirissa, and it is whale season.', 'rough', 'calendar'],
+      ['adamsPeak', 'The best time for this pilgrim climb. Weekends are crowded.', 'rough', 'calendar'],
+      ['anuradhapura', 'Ancient temples, with quieter Mihintale close by.', 'intrepid', 'calendar'],
     ],
   },
   {
     name: 'March',
-    text: 'Hot and dry almost everywhere. This is a rare month when both coasts can be good.',
+    text: 'Dry almost everywhere. This is a rare month when both coasts can be good.',
     picks: [
-      ['coast', 'The sea is at its calmest, and whale watching at Mirissa is near its best.'],
-      ['trincomalee', 'The east coast season is starting, before the crowds come.'],
-      ['ella', 'Cooler than the lowlands. Walk in the morning, as storms can come late in the month.'],
+      ['coast', 'Still lovely weather, and still whale season.', 'rough', 'calendar'],
+      ['trincomalee', 'The rain has gone, and the east coast beaches are ready again.', 'rough'],
+      ['ella', 'One of the least rainy months in the hills.', 'calendar'],
+      ['polonnaruwa', 'Explore the old royal city while schools are open and crowds are smaller.', 'intrepid', 'calendar'],
+      ['jaffna', 'A good time to go north, where fewer visitors go.', 'rough', 'calendar'],
+      ['negombo', 'Easy beach days on the west coast, with smaller crowds.', 'intrepid', 'calendar'],
     ],
   },
   {
     name: 'April',
-    text: 'Bright mornings, then heat and afternoon storms. Many shops close around New Year, 13 and 14 April.',
+    text: 'Warm, with some afternoon storms. Many businesses close for New Year on 13 and 14 April.',
     picks: [
-      ['yala', 'The park is dry, and this is a strong month for seeing animals.'],
-      ['trincomalee', 'The east coast is coming into season, with dry days and calm water.'],
-      ['galle', 'Still good for the fort and a swim, best early in the month.'],
+      ['yala', 'Still in the drier months, with good chances to see animals.', 'parks', 'lonely'],
+      ['trincomalee', 'The east coast beach and whale season begins.', 'rough', 'calendar'],
+      ['sigiriya', 'A good month for the climb. Go early, before the heat and storms.', 'lonely'],
+      ['tea', 'New Year season, with flower shows and horse races. Walk in Horton Plains.', 'intrepid', 'calendar'],
+      ['jaffna', 'Hot and mostly dry in the far north.', 'rough'],
+      ['kumana', 'The best season for birds starts here.', 'parks', 'calendar'],
     ],
   },
   {
     name: 'May',
-    text: 'Rain reaches the south-west in the second half of the month. The east is starting its best season.',
+    text: 'Heavy rain comes to the south, the west and the hills. The north and east are in season.',
     picks: [
-      ['trincomalee', 'Dry days and calm water while the south coast gets rough.'],
-      ['sigiriya', 'Mostly clear skies. Climb early, because middays are hot.'],
-      ['yala', 'Usually still dry, so safaris go well.'],
+      ['trincomalee', 'Beaches, snorkelling and whales while the south coast is wet.', 'rough', 'calendar'],
+      ['sigiriya', 'A good month for the ancient cities.', 'intrepid', 'calendar'],
+      ['yala', 'The park is quieter, and this is the best season to see sloth bears.', 'parks'],
+      ['arugamBay', 'The surf season begins.', 'lonely', 'calendar'],
+      ['pasikudah', 'Beach, sailing and snorkelling in good weather.', 'calendar'],
+      ['jaffna', 'A good time for Tamil culture and the islands.', 'lonely', 'calendar'],
     ],
   },
   {
     name: 'June',
-    text: 'The south-west is wet, but the east coast and the ancient cities get weeks of sun.',
+    text: 'The south-west is wet, but the east coast and the ancient cities are dry.',
     picks: [
-      ['trincomalee', 'In season for snorkelling at Pigeon Island.'],
-      ['sigiriya', 'Dry, with fewer visitors. It can be windy near the top.'],
-      ['ella', 'On the dry side of the hills, and often clear when Nuwara Eliya is in cloud.'],
+      ['trincomalee', 'Whale watching and snorkelling in the dry season.', 'intrepid', 'calendar'],
+      ['sigiriya', 'Hot and dry, but it can be windy.', 'intrepid', 'calendar'],
+      ['yala', 'Fewer jeeps than in high season, and a good chance to see sloth bears.', 'parks'],
+      ['pasikudah', 'Warm, calm beach days on the east coast.', 'intrepid', 'calendar'],
+      ['arugamBay', 'Steady waves and a relaxed surf village.', 'lonely', 'calendar'],
+      ['anuradhapura', 'Pilgrims in white fill the city for the Poson full moon festival.', 'lonely', 'calendar'],
     ],
   },
   {
     name: 'July',
-    text: 'Dry in the east and busy with holiday visitors. The south coast sea is still rough.',
+    text: 'The east coast is at its peak. In the south and west the sea is too rough for a swim.',
     picks: [
-      ['trincomalee', 'Beach weather at its most reliable. Rooms are few, so book early.'],
-      ['sigiriya', 'Dry days, and wild elephants begin to gather at Minneriya nearby.'],
-      ['ella', 'Usually dry, and an easy stop between the hills and the east coast.'],
+      ['trincomalee', 'Swimming, snorkelling and whales at the peak of the season.', 'intrepid', 'calendar'],
+      ['sigiriya', 'Very little rain, and close to the elephants at Minneriya.', 'calendar'],
+      ['kandy', 'The great Esala Perahera procession is in July or August. Check the dates.', 'rough', 'lonely'],
+      ['minneriya', 'Large groups of elephants start to gather at the lake.', 'parks', 'calendar'],
+      ['arugamBay', 'Beach and surf at the peak of the season.', 'lonely', 'calendar'],
+      ['jaffna', 'Dry days for the city and the small islands around it.', 'rough', 'calendar'],
     ],
   },
   {
     name: 'August',
-    text: 'Peak season in the east. It is hot and dry around the ancient cities.',
+    text: 'Sunny in the north and east, with big festivals in Kandy and Jaffna.',
     picks: [
-      ['trincomalee', 'Calm, shallow water that suits families.'],
-      ['sigiriya', 'See the rock in the morning and the Minneriya elephants in the afternoon.'],
-      ['kandy', 'The great Perahera procession is in July or August. Check the dates and book far ahead.'],
+      ['trincomalee', 'Plenty of sun, with snorkelling and whale watching.', 'calendar'],
+      ['sigiriya', 'Hot and dry. Start the climb early.', 'calendar'],
+      ['kandy', 'The great Esala Perahera procession is in July or August. Check the dates.', 'rough', 'calendar'],
+      ['jaffna', 'See the Nallur festival, with drums, dancing and huge chariots.', 'lonely', 'intrepid'],
+      ['minneriya', 'The elephant gathering is at its peak. It can be busy with jeeps.', 'parks', 'lonely'],
+      ['pasikudah', 'Sunny beach days and water sports.', 'calendar'],
     ],
   },
   {
     name: 'September',
-    text: 'The east stays dry and the holiday crowds leave. Yala’s main area often closes this month.',
+    text: 'The north and east are still good, best early in the month. Yala often closes for a time.',
     picks: [
-      ['trincomalee', 'Dry beach days with more space.'],
-      ['sigiriya', 'Dry and quieter, with many elephants still at Minneriya.'],
-      ['kandy', 'Some showers, but the temple is a good visit in any weather.'],
+      ['trincomalee', 'The last good weeks of the east coast season.', 'rough', 'calendar'],
+      ['sigiriya', 'Mostly dry, and a good time for the climb.', 'lonely', 'intrepid'],
+      ['kandy', 'Good early in the month. More rain may come later.', 'calendar'],
+      ['minneriya', 'Hundreds of elephants are still at the lake.', 'parks', 'calendar'],
+      ['jaffna', 'The north still has good weather.', 'rough', 'calendar'],
+      ['wilpattu', 'A quieter safari. Animals gather around the lakes in the dry months.', 'parks', 'calendar'],
     ],
   },
   {
     name: 'October',
-    text: 'Storms can come anywhere, mostly in the afternoon. The first half is usually better.',
+    text: 'Rain and storms can come anywhere, mostly in the afternoon. Keep your plan flexible.',
     picks: [
-      ['sigiriya', 'Climb in the morning, before the afternoon storms.'],
-      ['kandy', 'The temple and museums are easy to enjoy between showers.'],
-      ['yala', 'The main area usually opens again around the middle of the month. Check before you book.'],
+      ['yala', 'Still good for a safari, and greener. Closing dates change, so check first.', 'parks'],
+      ['sigiriya', 'Climb in the morning, before the afternoon storms. Bring a raincoat.', 'lonely', 'intrepid'],
+      ['kandy', 'Fewer tourists and lower prices, but rain on many days.', 'lonely', 'intrepid'],
+      ['arugamBay', 'There is still good surf on the east coast.', 'lonely'],
+      ['minneriya', 'The last month of the elephant gathering.', 'parks', 'safari'],
+      ['udawalawe', 'A reliable place to see elephants at any time of year.', 'parks'],
     ],
   },
   {
     name: 'November',
-    text: 'The wettest month for much of the island. The south-west coast gets better first.',
+    text: 'One of the wettest months. The south and west get better first, mostly late in the month.',
     picks: [
-      ['galle', 'Walk the fort between showers. The last week often has more sun than rain.'],
-      ['coast', 'Whale-watching boats start again at Mirissa, before high-season prices.'],
+      ['galle', 'The weather starts to improve here. Late November is the better choice.', 'intrepid', 'calendar'],
+      ['coast', 'More sunny beach days, before the December crowds.', 'intrepid', 'calendar'],
+      ['yala', 'The big parks are open. Some days are wet.', 'parks', 'lonely'],
+      ['udawalawe', 'Elephants are here all year, so it is a safe choice.', 'parks', 'lonely'],
+      ['tea', 'Visit a tea factory, which is good on a rainy day too.', 'intrepid'],
+      ['hikkaduwa', 'The west coast beaches are getting better.', 'calendar'],
     ],
   },
   {
     name: 'December',
-    text: 'The south coast is sunny again, while the north and east are wet. Prices jump from about 20 December.',
+    text: 'High season starts in the south and west. The north and east are wet. Book early for Christmas.',
     picks: [
-      ['coast', 'Beach weather is back, and whale-watching boats leave from Mirissa.'],
-      ['galle', 'Dry evenings on the fort walls. Early December costs less.'],
-      ['kandy', 'Some rain, but usually drier than Ella at this time.'],
+      ['coast', 'Beach season is back, and it is a top month for blue whales.', 'safari', 'intrepid'],
+      ['galle', 'The old fort and the beaches near it are in season.', 'rough', 'calendar'],
+      ['kandy', 'A popular time for the temple and the hills.', 'rough', 'intrepid'],
+      ['hikkaduwa', 'Good surf, and sea turtles near the beach.', 'lonely', 'calendar'],
+      ['udawalawe', 'Elephants are here all year, and the weather suits a safari.', 'parks', 'calendar'],
+      ['adamsPeak', 'The pilgrim season opens on the December full moon.', 'lonely', 'calendar'],
     ],
   },
 ];
 
 const photos = [...places, trincomalee];
 
-export const months = list.map((month, index) => ({
-  ...month,
-  picks: month.picks.map(([id, reason]) => ({
-    place: photos.find((place) => place.id === id)!,
+const weather = (days: number) => {
+  const label = days <= 8 ? 'Usually dry' : days <= 13 ? 'Sun and rain' : 'Rain likely';
+  return `${label}, about ${days} rainy days`;
+};
+
+export const months = list.map(({ name, text, picks }, index) => ({
+  name,
+  text,
+  picks: picks.map(([id, reason]) => ({
+    id,
+    name: spots[id].name,
     reason,
-    weather: weather[id][index] === '2' ? 'Usually dry' : 'Sun and rain',
+    weather: weather(rainyDays[spots[id].station][index]!),
+    photo: photos.find((place) => place.id === id),
   })),
+  sources: (Object.keys(sources) as SourceId[])
+    .map((id) => ({
+      ...sources[id],
+      // The rainfall source is used for every place.
+      places: id === 'rain' ? [] : picks.filter(([, , ...from]) => from.includes(id)).map(([place]) => spots[place].name),
+      used: id === 'rain' || picks.some(([, , ...from]) => from.includes(id)),
+    }))
+    .filter((source) => source.used),
 }));
 
 /** The month it is now in Sri Lanka, 0 to 11. */

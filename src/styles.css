@@ -106,12 +106,18 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 .month-list :focus-visible + span { outline: 3px solid var(--deep); outline-offset: 3px; }
 .month-text { max-width: 44rem; margin-top: 1.75rem; font-size: clamp(1.125rem, 1.6vw, 1.4rem); line-height: 1.4; text-wrap: pretty; }
 .picks { display: grid; grid-template-columns: 1.7fr 1fr 1fr; gap: clamp(1.25rem, 2vw, 2rem); margin-top: 2.5rem; }
-.picks li:first-child:nth-last-child(2) { grid-column: span 2; }
 .picks img { display: block; width: 100%; height: clamp(18rem, 32vw, 32rem); object-fit: cover; background: #b9d3cf; }
 .picks h3 { margin-top: 1rem; font: 700 2.25rem/1 var(--display); }
 .picks p { max-width: 32rem; }
 .picks .weather { margin-block: 0.15rem 0.4rem; font-weight: 700; }
 .picks .photo-credit { margin-top: 0.5rem; font-size: 0.875rem; }
+.more-picks { grid-template-columns: repeat(3, 1fr); margin-top: 2.25rem; }
+.more-picks h3 { margin-top: 0; }
+.sources { margin-top: 3.5rem; padding-top: 1.5rem; border-top: 3px solid rgb(6 42 46 / 0.2); }
+.sources h3 { font: 700 1.75rem/1 var(--display); margin-bottom: 0.75rem; }
+.sources li { display: grid; grid-template-columns: minmax(0, 26rem) 1fr; gap: 0 2rem; padding-block: 0.3rem; }
+.sources a { text-underline-offset: 0.2em; }
+.sources > p { max-width: 44rem; margin-top: 1rem; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Pages that are not built yet */
@@ -136,8 +142,10 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
   .caption { bottom: 5.25rem; }
 
   .month-list { grid-template-columns: repeat(6, 1fr); row-gap: 0.5rem; }
-  .picks { grid-template-columns: 1fr; gap: 2.25rem; }
-  .picks li:first-child:nth-last-child(2) { grid-column: auto; }
+  .picks, .more-picks { grid-template-columns: 1fr; gap: 2.25rem; }
+  .more-picks { gap: 1.5rem; }
+  .sources li { display: block; }
+  .sources span { display: block; }
   .picks img { height: clamp(14rem, 62vw, 26rem); }
 }
 

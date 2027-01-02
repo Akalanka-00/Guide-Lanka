@@ -30,28 +30,58 @@ export function MonthPicker() {
       <p className="month-text">{month.text}</p>
 
       <ul className="picks">
-        {month.picks.map(({ place, reason, weather }) => (
-          <li key={place.id}>
-            <img
-              alt={place.alt}
-              loading="lazy"
-              sizes="(max-width: 50rem) 100vw, 50vw"
-              srcSet={place.srcSet}
-              src={place.src}
-              style={{ objectPosition: place.focus }}
-            />
-            <h3>{place.name}</h3>
+        {month.picks.slice(0, 3).map(({ id, name, reason, weather, photo }) => (
+          <li key={id}>
+            {photo && (
+              <img
+                alt={photo.alt}
+                loading="lazy"
+                sizes="(max-width: 50rem) 100vw, 50vw"
+                srcSet={photo.srcSet}
+                src={photo.src}
+                style={{ objectPosition: photo.focus }}
+              />
+            )}
+            <h3>{name}</h3>
             <p className="weather">{weather}</p>
             <p>{reason}</p>
-            {'licence' in place.credit && (
+            {photo && 'licence' in photo.credit && (
               <p className="photo-credit">
-                <a href={place.credit.source}>Photo</a> by {place.credit.author},{' '}
-                <a href={place.credit.licenceUrl}>{place.credit.licence}</a>, resized
+                <a href={photo.credit.source}>Photo</a> by {photo.credit.author},{' '}
+                <a href={photo.credit.licenceUrl}>{photo.credit.licence}</a>, resized
               </p>
             )}
           </li>
         ))}
       </ul>
+
+      <ul className="picks more-picks">
+        {month.picks.slice(3).map(({ id, name, reason, weather }) => (
+          <li key={id}>
+            <h3>{name}</h3>
+            <p className="weather">{weather}</p>
+            <p>{reason}</p>
+          </li>
+        ))}
+      </ul>
+
+      <div className="sources">
+        <h3>Sources for {month.name}</h3>
+        <ul>
+          {month.sources.map(({ name, about, url, places }) => (
+            <li key={url}>
+              <a href={url}>
+                {name}, {about}
+              </a>
+              <span>{places.length ? places.join(', ') : 'All places'}</span>
+            </li>
+          ))}
+        </ul>
+        <p>
+          Rainy days are long-term averages from the nearest weather station, not a forecast. Sources read in January
+          2027.
+        </p>
+      </div>
     </section>
   );
 }
