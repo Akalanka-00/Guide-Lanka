@@ -2,7 +2,7 @@ const files = import.meta.glob<string>('./photos/*.webp', { eager: true, import:
 const file = (id: string, width: number) => files[`./photos/${id}-${width}.webp`] ?? '';
 
 // Photos are from Unsplash. Its licence allows free commercial use and does not require a credit.
-const unsplash = (user: string, photo: string) => ({ author: `@${user}`, source: `https://unsplash.com/photos/${photo}` });
+export const unsplash = (user: string, photo: string) => ({ author: `@${user}`, source: `https://unsplash.com/photos/${photo}` });
 
 const list = [
   {

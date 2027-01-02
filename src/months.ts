@@ -1,8 +1,7 @@
-import { photo, places } from './places';
+import { photo, places, unsplash } from './places';
 
 const trincomalee = {
   id: 'trincomalee',
-  name: 'Trincomalee',
   alt: 'White sand and clear water at Pigeon Island near Trincomalee',
   focus: '50% 70%',
   ...photo('trincomalee', [900, 1280]),
@@ -14,6 +13,82 @@ const trincomalee = {
     licenceUrl: 'https://creativecommons.org/licenses/by-sa/3.0',
   },
 };
+
+// Photos for places that are not in the carousel. Each one was taken at the place it shows.
+const morePhotos = [
+  {
+    id: 'jaffna',
+    alt: 'Old walls and a stone arch in the grass at Jaffna Fort, in low sun',
+    focus: '50% 50%',
+    credit: unsplash('eshan007', 'Z3XO2B2Db7Q'),
+  },
+  {
+    id: 'arugamBay',
+    alt: 'Surfers walking along the beach at Arugam Bay as the sun goes down',
+    focus: '6% 50%',
+    credit: unsplash('philippcamera', 'xiv45ieF41A'),
+  },
+  {
+    id: 'minneriya',
+    alt: 'Elephants feeding in the green grass at Minneriya',
+    focus: '55% 50%',
+    credit: unsplash('itsmepodda', 'd8Lw4p8MVOg'),
+  },
+  {
+    id: 'udawalawe',
+    alt: 'Four elephants walking through shallow water in Udawalawe National Park',
+    focus: '60% 50%',
+    credit: unsplash('shyam_lab', 'nDrkDvdC9kU'),
+  },
+  {
+    id: 'kumana',
+    alt: 'An elephant standing in a lagoon full of water lilies at Kumana',
+    focus: '68% 60%',
+    credit: unsplash('naveensnaidu25', '0l-K9WkkSxA'),
+  },
+  {
+    id: 'anuradhapura',
+    alt: 'The white Ruwanwelisaya stupa above the trees in Anuradhapura',
+    focus: '44% 50%',
+    credit: unsplash('ishan629', 'fQe-2x2YflU'),
+  },
+  {
+    id: 'polonnaruwa',
+    alt: 'Stone steps and carved guard stones at the round Vatadage temple in Polonnaruwa',
+    focus: '55% 50%',
+    credit: unsplash('sunethsilva', 'vuVmWNtLAaY'),
+  },
+  {
+    id: 'hikkaduwa',
+    alt: 'A rope swing hanging from a palm tree over the beach at Hikkaduwa',
+    focus: '40% 50%',
+    credit: unsplash('achrefkachti', 'P7sT0tzukYk'),
+  },
+  {
+    id: 'negombo',
+    alt: 'A painted fishing boat on the sand at Negombo at sunset',
+    focus: '62% 50%',
+    credit: unsplash('florianwehde', 'szpz0b1Q6IE'),
+  },
+  {
+    id: 'adamsPeak',
+    alt: 'The dark shape of Adam’s Peak against a purple sky, with lights on the path',
+    focus: '88% 50%',
+    credit: unsplash('nappy', 'TsLIyTDgkkY'),
+  },
+  {
+    id: 'wilpattu',
+    alt: 'A bare white tree in golden grass beside a lake in Wilpattu National Park',
+    focus: '50% 50%',
+    credit: unsplash('senux', 'Gh_xTWm4y-U'),
+  },
+  {
+    id: 'pasikudah',
+    alt: 'The front of a blue boat on calm water near Pasikudah',
+    focus: '65% 50%',
+    credit: unsplash('melishad', 'gksnjxD83cI'),
+  },
+].map((item) => ({ ...item, ...photo(item.id, [900, 1600]) }));
 
 // Average days with rain, January to December, at the nearest weather station in our rainfall source.
 // Long-term averages, not forecasts, so they need no updates.
@@ -27,7 +102,7 @@ const rainyDays = {
   nuwaraEliya: [10, 7, 7, 13, 13, 15, 16, 14, 14, 19, 18, 15],
 };
 
-/** Every place a month can suggest. The first three of a month need a photo. */
+/** Every place a month can suggest. Each needs a photo with the same id. */
 const spots = {
   coast: { name: 'South coast', station: 'colombo' },
   galle: { name: 'Galle', station: 'colombo' },
@@ -240,7 +315,16 @@ const list: { name: string; text: string; picks: Pick[] }[] = [
   },
 ];
 
-const photos = [...places, trincomalee];
+type Photo = {
+  id: string;
+  alt: string;
+  focus: string;
+  src: string;
+  srcSet: string;
+  credit: { author: string; source: string; licence?: string; licenceUrl?: string };
+};
+
+const photos: Photo[] = [...places, trincomalee, ...morePhotos];
 
 const weather = (days: number) => {
   const label = days <= 8 ? 'Usually dry' : days <= 13 ? 'Sun and rain' : 'Rain likely';
@@ -255,7 +339,7 @@ export const months = list.map(({ name, text, picks }, index) => ({
     name: spots[id].name,
     reason,
     weather: weather(rainyDays[spots[id].station][index]!),
-    photo: photos.find((place) => place.id === id),
+    photo: photos.find((place) => place.id === id)!,
   })),
   sources: (Object.keys(sources) as SourceId[])
     .map((id) => ({

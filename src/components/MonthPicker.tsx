@@ -30,37 +30,25 @@ export function MonthPicker() {
       <p className="month-text">{month.text}</p>
 
       <ul className="picks">
-        {month.picks.slice(0, 3).map(({ id, name, reason, weather, photo }) => (
+        {month.picks.map(({ id, name, reason, weather, photo }) => (
           <li key={id}>
-            {photo && (
-              <img
-                alt={photo.alt}
-                loading="lazy"
-                sizes="(max-width: 50rem) 100vw, 50vw"
-                srcSet={photo.srcSet}
-                src={photo.src}
-                style={{ objectPosition: photo.focus }}
-              />
-            )}
+            <img
+              alt={photo.alt}
+              loading="lazy"
+              sizes="(max-width: 50rem) 100vw, 50vw"
+              srcSet={photo.srcSet}
+              src={photo.src}
+              style={{ objectPosition: photo.focus }}
+            />
             <h3>{name}</h3>
             <p className="weather">{weather}</p>
             <p>{reason}</p>
-            {photo && 'licence' in photo.credit && (
+            {photo.credit.licence && (
               <p className="photo-credit">
                 <a href={photo.credit.source}>Photo</a> by {photo.credit.author},{' '}
                 <a href={photo.credit.licenceUrl}>{photo.credit.licence}</a>, resized
               </p>
             )}
-          </li>
-        ))}
-      </ul>
-
-      <ul className="picks more-picks">
-        {month.picks.slice(3).map(({ id, name, reason, weather }) => (
-          <li key={id}>
-            <h3>{name}</h3>
-            <p className="weather">{weather}</p>
-            <p>{reason}</p>
           </li>
         ))}
       </ul>
