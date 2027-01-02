@@ -14,6 +14,8 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm run build
+        # The pages read the saved places from this Firebase project. The name is public, it is not a secret.
+        env: { VITE_FIREBASE_PROJECT: nexus-bit-api-portal }
       - uses: actions/upload-pages-artifact@v3
         with: { path: dist }
   deploy:
