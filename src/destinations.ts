@@ -2,6 +2,8 @@ import { months, photoOf, rainyDaysOf, spots, type SpotId } from './months';
 
 type Detail = {
   slug: string;
+  /** The town that distances start from, when it has another name than the page. */
+  town?: string;
   intro: string;
   about: string;
   stay: string;
@@ -11,6 +13,8 @@ type Detail = {
   todo: [name: string, text: string][];
   tips: string[];
   map: [lat: number, lon: number];
+  /** More points to search for places to visit, such as the nearest town. Places to eat are searched at the first one. */
+  around?: [lat: number, lon: number][];
   near: SpotId[];
   /** Article names on Wikivoyage and Wikipedia, where the facts were read in January 2027. */
   voyage?: string;
@@ -35,6 +39,7 @@ const details: Record<SpotId, Detail> = {
     ],
     tips: ['Start early. It is cooler, and the stairs are less crowded.', 'Some stairs are high and open on the side, which is hard if you fear heights.'],
     map: [7.9569, 80.7597],
+    around: [[7.8567, 80.6492]],
     near: ['minneriya', 'polonnaruwa', 'anuradhapura'],
     voyage: 'Sigiriya',
     pedia: 'Sigiriya',
@@ -55,6 +60,7 @@ const details: Record<SpotId, Detail> = {
     ],
     tips: ['Rain often comes in the afternoon, so walk in the morning.', 'Listen for trains if you walk along the railway.'],
     map: [6.8736, 81.049],
+    around: [[6.76, 81.0]],
     near: ['tea', 'udawalawe', 'yala'],
     voyage: 'Ella',
     pedia: 'Ella,_Sri_Lanka',
@@ -135,12 +141,14 @@ const details: Record<SpotId, Detail> = {
     ],
     tips: ['The park often closes for a time around September. Check before you book.', 'Ask your driver not to chase or crowd the animals.'],
     map: [6.3382, 81.4317],
+    around: [[6.285, 81.288], [6.4135, 81.3326]],
     near: ['udawalawe', 'ella', 'coast'],
     voyage: 'Yala_National_Park',
     pedia: 'Yala_National_Park',
   },
   coast: {
     slug: 'south-coast',
+    town: 'Mirissa',
     intro: 'Beaches, surf and blue whales around Mirissa.',
     about:
       'The south coast is a line of bays and small beach towns. Mirissa is one of the best known, with a pretty beach, places to surf and a harbour where whale-watching boats leave. Weligama is the next bay, and Galle is close.',
@@ -155,6 +163,7 @@ const details: Record<SpotId, Detail> = {
     ],
     tips: ['Choose a whale boat that keeps its distance from the whales.', 'Take a seasickness tablet before the boat trip if you need one.'],
     map: [5.9456, 80.4598],
+    around: [[5.9456, 80.4598], [5.9216, 80.5894], [6.0, 80.33]],
     near: ['galle', 'hikkaduwa', 'udawalawe'],
     voyage: 'Mirissa',
     pedia: 'Mirissa',
@@ -195,6 +204,7 @@ const details: Record<SpotId, Detail> = {
     ],
     tips: ['Feeding turtles is against the law, and the fine is large.', 'The best beach months are December to March.'],
     map: [6.14, 80.1],
+    around: [[6.03, 80.217], [6.235, 80.053]],
     near: ['galle', 'coast', 'negombo'],
     voyage: 'Hikkaduwa',
     pedia: 'Hikkaduwa',
@@ -235,6 +245,7 @@ const details: Record<SpotId, Detail> = {
     ],
     tips: ['Go in the season, from December to May. The path has lights then.', 'Bring warm clothes for the top, and avoid weekends and full moon days if you do not like crowds.'],
     map: [6.8094, 80.4997],
+    around: [[6.89, 80.6]],
     near: ['tea', 'kandy', 'ella'],
     pedia: 'Adam%27s_Peak',
   },
@@ -293,6 +304,7 @@ const details: Record<SpotId, Detail> = {
     ],
     tips: ['Go in the afternoon, from about three to six, when elephants are most active.', 'Choose a driver who keeps a good distance from the animals.'],
     map: [7.9789, 80.8489],
+    around: [[7.9333, 81]],
     near: ['sigiriya', 'polonnaruwa', 'trincomalee'],
     voyage: 'Minneriya_National_Park',
     pedia: 'Minneriya_National_Park',
@@ -312,6 +324,7 @@ const details: Record<SpotId, Detail> = {
     ],
     tips: ['You can only enter in a jeep.', 'May to September is drier, and animals are easier to find near water.'],
     map: [8.4333, 80],
+    around: [[8.35, 80.3833], [8.0333, 79.8333]],
     near: ['anuradhapura', 'negombo', 'sigiriya'],
     voyage: 'Wilpattu_National_Park',
     pedia: 'Wilpattu_National_Park',
@@ -331,6 +344,7 @@ const details: Record<SpotId, Detail> = {
     ],
     tips: ['Come from about April to September. The end of the year is very wet here.', 'Bring sun cream and a hat.'],
     map: [7.93, 81.56],
+    around: [[7.717, 81.7]],
     near: ['trincomalee', 'polonnaruwa', 'arugamBay'],
     pedia: 'Pasikudah',
   },
@@ -350,6 +364,7 @@ const details: Record<SpotId, Detail> = {
     ],
     tips: ['The best waves come from July to September.', 'July and August are the busiest months. In March and April the waves are smaller, which is good for beginners.'],
     map: [6.85, 81.8333],
+    around: [[6.88, 81.72]],
     near: ['kumana', 'ella', 'pasikudah'],
     voyage: 'Arugam_Bay',
     pedia: 'Arugam_Bay',
@@ -369,6 +384,7 @@ const details: Record<SpotId, Detail> = {
     ],
     tips: ['From December to March, many animals gather around the lake.', 'You can only go around the park in a vehicle.'],
     map: [6.4383, 80.8883],
+    around: [[6.34, 80.86], [6.42, 80.75]],
     near: ['yala', 'ella', 'coast'],
     voyage: 'Udawalawe_National_Park',
     pedia: 'Udawalawe_National_Park',
@@ -388,6 +404,7 @@ const details: Record<SpotId, Detail> = {
     ],
     tips: ['Bring binoculars, water and sun cream.', 'Stay in the jeep unless your guide says you can get out.'],
     map: [6.513, 81.688],
+    around: [[6.85, 81.8333], [6.7, 81.77]],
     near: ['arugamBay', 'yala', 'ella'],
     voyage: 'Kumana_National_Park',
     pedia: 'Kumana_National_Park',

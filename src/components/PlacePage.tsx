@@ -1,6 +1,7 @@
 import { useEffect, useRef, type CSSProperties, type MouseEvent } from 'react';
 import { placeLink, type Destination } from '../destinations';
 import type { SpotId } from '../months';
+import { NearbyPlaces, Story, WeatherNow } from './LivePlace';
 
 type Props = { place: Destination; onOpen: (event: MouseEvent<HTMLElement>, id: SpotId) => void };
 
@@ -23,20 +24,7 @@ export function PlacePage({ place, onOpen }: Props) {
             {place.name}
           </h1>
           <p>{place.intro}</p>
-        </div>
-        <img
-          className="place-photo"
-          alt={photo.alt}
-          sizes="(max-width: 50rem) 100vw, 60vw"
-          srcSet={photo.srcSet}
-          src={photo.src}
-          style={{ objectPosition: photo.focus }}
-        />
-      </header>
-
-      <div className="place-body">
-        <section className="place-about">
-          <p>{place.about}</p>
+          <WeatherNow place={place} />
           <dl>
             <div>
               <dt>Best months</dt>
@@ -53,7 +41,24 @@ export function PlacePage({ place, onOpen }: Props) {
               </dd>
             </div>
           </dl>
+        </div>
+        <img
+          className="place-photo"
+          alt={photo.alt}
+          sizes="(max-width: 50rem) 100vw, 60vw"
+          srcSet={photo.srcSet}
+          src={photo.src}
+          style={{ objectPosition: photo.focus }}
+        />
+      </header>
+
+      <div className="place-body">
+        <section className="place-about">
+          <p>{place.about}</p>
+          <Story place={place} />
         </section>
+
+        <NearbyPlaces place={place} />
 
         <section>
           <h2>What to do</h2>
@@ -146,8 +151,11 @@ export function PlacePage({ place, onOpen }: Props) {
             </>
           )}
           <a href={`https://en.wikipedia.org/wiki/${place.pedia}`}>Wikipedia</a>, and the month advice from the sources on the
-          home page. All read in January 2027. Driving times are estimates and can be longer in traffic. Prices and opening
-          times change, so check them before you go.
+          home page, read in January 2027. The nearby places, their photos and text are loaded now from Wikipedia and
+          Wikivoyage (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, shortened), the map times and
+          places to eat from <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>, and the weather
+          from <a href="https://www.met.no/en">MET Norway</a>. Driving times are estimates and can be longer in traffic. Opening
+          times can change, so check them before you go.
           {photo.credit.licence && (
             <>
               {' '}

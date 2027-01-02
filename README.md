@@ -16,4 +16,7 @@ so they need no regular updates. The Trincomalee photo must keep its visible cre
 `src/destinations.ts` holds the page of each destination. It has no prices or opening times,
 because those change often.
 
+`src/live.ts` loads nearby places, photos, opening times, places to eat and the weather in the visitor's browser,
+from Wikipedia, Wikivoyage, OpenStreetMap and MET Norway. They need no key. `src/hours.ts` works out what is open now.
+
 The first version of the site (Astro) is saved under the tag `v1-astro-site`.
