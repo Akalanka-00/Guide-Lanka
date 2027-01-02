@@ -151,10 +151,10 @@ export function PlacePage({ place, onOpen }: Props) {
             </>
           )}
           <a href={`https://en.wikipedia.org/wiki/${place.pedia}`}>Wikipedia</a>, and the month advice from the sources on the
-          home page, read in January 2027. The nearby places, their photos and text are loaded now from Wikipedia and
+          home page, read in January 2027. The nearby places, their photos and text come from Wikipedia and
           Wikivoyage (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, shortened), the map times and
-          places to eat from <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>, and the weather
-          from <a href="https://www.met.no/en">MET Norway</a>. Driving times are estimates and can be longer in traffic. Opening
+          places to eat from <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>, and the live
+          weather from <a href="https://www.met.no/en">MET Norway</a>. Driving times are estimates and can be longer in traffic. Opening
           times can change, so check them before you go.
           {photo.credit.licence && (
             <>

@@ -4,3 +4,8 @@ dist/
 .env.*
 
 .claude/
+
+firestore-debug.log
+firebase-debug.log
+*service-account*.json
+*firebase-adminsdk*.json

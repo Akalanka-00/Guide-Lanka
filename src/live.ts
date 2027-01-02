@@ -1,6 +1,7 @@
-// Live information for a destination. It is loaded in the visitor's browser each time, from free services
-// that need no key: Wikipedia, Wikivoyage, OpenStreetMap and MET Norway.
+// Information for a destination from free services that need no key: Wikipedia, Wikivoyage, OpenStreetMap and
+// MET Norway. The places are saved in Firebase once a month. A part that is not saved is loaded here, live.
 import type { Destination } from './destinations';
+import { readSaved } from './firebase';
 import { readHours, type Week } from './hours';
 
 type Point = [lat: number, lon: number];
@@ -67,7 +68,19 @@ const distance = ([lat1, lon1]: Point, [lat2, lon2]: Point) => {
   return 6371 * Math.hypot(x, (lat2 - lat1) * rad);
 };
 
-const plain = (html: string) => (new DOMParser().parseFromString(html, 'text/html').body.textContent ?? '').replace(/\s+/g, ' ').trim();
+const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', ndash: '–', mdash: '—' };
+
+/** Text without tags. It also runs outside a browser, and the result is only ever shown as text. */
+const plain = (html: string) =>
+  html
+    .replace(/<(style|script)\b[\s\S]*?<\/\1>|<[^>]*>/gi, '')
+    .replace(/&(?:#x([\da-f]{1,6})|#(\d{1,7})|(\w+));/gi, (all, hex?: string, number?: string, name?: string) => {
+      if (name) return ENTITIES[name] ?? all;
+      const code = hex ? parseInt(hex, 16) : Number(number);
+      return code <= 0x10ffff ? String.fromCodePoint(code) : '';
+    })
+    .replace(/\s+/g, ' ')
+    .trim();
 
 /** The first sentences, up to about `limit` letters. */
 export const shorten = (text: string, limit: number) => {
@@ -179,6 +192,8 @@ async function fromWikivoyage(article: string): Promise<Sight[]> {
 
 /* OpenStreetMap: opening times, and places to eat */
 
+export type MapTime = { tags: Record<string, string>; at: Point; hours: Hours };
+export type MapPlaces = { times: MapTime[]; food: Food[] };
 type MapItem = { lat?: number; lon?: number; center?: { lat: number; lon: number }; tags: Record<string, string> };
 
 const fromMap = (place: Destination) =>
@@ -228,13 +243,18 @@ function isSame(a: Sight, b: Pick<Sight, 'name' | 'at' | 'wikidata' | 'article'>
   return shared > 0 && distance(a.at, b.at) < (shared > 1 ? 3 : 0.6);
 }
 
-/** Opening times do not belong to the photo, so they are added when the map answers. */
-export async function loadSights(place: Destination): Promise<Nearby> {
+/**
+ * Opening times do not belong to the photo, so they are added when the map answers.
+ * `complete` is for saving: one missing answer is then an error, so half a list never replaces a full one.
+ */
+export async function collectSights(place: Destination, complete = false): Promise<Nearby> {
   return remember(`sights-${place.slug}`, async () => {
     const answers = await Promise.allSettled([
       place.voyage ? fromWikivoyage(place.voyage) : Promise.resolve([]),
       ...centres(place).map(fromWikipedia),
     ]);
+    const lost = answers.find((answer) => answer.status === 'rejected');
+    if (complete && lost) throw lost.reason;
     const found = answers.filter((answer) => answer.status === 'fulfilled');
     if (!found.length || answers.slice(1).every((answer) => answer.status === 'rejected')) throw new Error('No answer from Wikipedia');
 
@@ -297,7 +317,7 @@ export async function loadSights(place: Destination): Promise<Nearby> {
   });
 }
 
-export async function loadMap(place: Destination) {
+export async function collectMap(place: Destination): Promise<MapPlaces> {
   const items = await fromMap(place);
   const start = place.around?.[0] ?? place.map;
   const eats = items.filter(({ tags }) => /^(restaurant|cafe)$/.test(tags.amenity ?? ''));
@@ -318,7 +338,7 @@ export async function loadMap(place: Destination) {
 }
 
 /** Adds the times from the map to the places already found, and lists the rest. */
-export function addTimes(place: Destination, { sights, others }: Nearby, times: Awaited<ReturnType<typeof loadMap>>['times']): Nearby {
+export function addTimes(place: Destination, { sights, others }: Nearby, times: MapTime[]): Nearby {
   const town = words(place.town ?? place.name);
   const result = { sights: sights.map((item) => ({ ...item })), others: others.map((item) => ({ ...item })) };
   for (const { tags, at, hours } of times) {
@@ -333,7 +353,7 @@ export function addTimes(place: Destination, { sights, others }: Nearby, times: 
 }
 
 /** The start of the Wikipedia article about the destination. */
-export const loadStory = (place: Destination) =>
+export const collectStory = (place: Destination) =>
   remember(`story-${place.slug}`, async () => {
     const [page] = await wikiPages({ titles: decodeURIComponent(place.pedia), redirects: '1', prop: 'extracts', exintro: '1', explaintext: '1' });
     return (page?.extract ?? '')
@@ -344,6 +364,14 @@ export const loadStory = (place: Destination) =>
       .slice(0, 2)
       .map((part) => shorten(part, 600));
   });
+
+/* What the pages ask for: the saved copy first */
+
+export type Place = { sights: Nearby; map: MapPlaces; story: string[] };
+
+export const loadSights = async (place: Destination) => (await readSaved(place.slug)).sights ?? collectSights(place);
+export const loadMap = async (place: Destination) => (await readSaved(place.slug)).map ?? collectMap(place);
+export const loadStory = async (place: Destination) => (await readSaved(place.slug)).story ?? collectStory(place);
 
 /* Weather */
 

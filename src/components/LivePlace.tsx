@@ -91,17 +91,23 @@ function Times({ hours }: { hours?: Hours }) {
   );
 }
 
-const onGoogle = (name: string, at?: [number, number]) =>
-  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(at ? `${name} ${at.join(',')}` : `${name}, Sri Lanka`)}`;
+/** Google Maps shows the reviews, photos and current opening times of a place. */
+function GoogleLink({ name, near }: { name: string; near?: string }) {
+  const query = encodeURIComponent([name, !name.includes(near ?? '') && near, 'Sri Lanka'].filter(Boolean).join(', '));
+  return (
+    <a href={`https://www.google.com/maps/search/?api=1&query=${query}`} target="_blank" rel="noopener">
+      Reviews and times on Google Maps<span className="sr-only"> for {name}, opens in a new tab</span>
+    </a>
+  );
+}
+
 const away = (km: number, from: string) => (km < 1 ? `Less than 1 km from ${from}` : `About ${Math.round(km)} km from ${from}`);
 
-function Links({ sight }: { sight: Sight }) {
+function Links({ sight, town }: { sight: Sight; town: string }) {
   return (
     <p className="links">
-      <a href={onGoogle(sight.name)}>
-        {sight.hours ? 'Google Maps' : 'See times on Google Maps'}
-        <span className="sr-only"> for {sight.name}</span>
-      </a>
+      {/* A place far away belongs to another town, and the wrong town would confuse the search. */}
+      <GoogleLink name={sight.name} near={sight.km !== undefined && sight.km < 8 ? town : undefined} />
       {sight.article && (
         <a href={`https://en.wikipedia.org/wiki/${encodeURIComponent(sight.article.replace(/ /g, '_'))}`}>
           Wikipedia<span className="sr-only"> on {sight.name}</span>
@@ -113,6 +119,7 @@ function Links({ sight }: { sight: Sight }) {
 
 export function NearbyPlaces({ place }: Props) {
   const [attempt, setAttempt] = useState(0);
+  const town = place.town ?? place.name;
   const found = useLive(() => loadSights(place), attempt);
   const map = useLive(() => loadMap(place), attempt);
   const base = found.state === 'ready' ? found.value : { sights: [], others: [] };
@@ -138,10 +145,10 @@ export function NearbyPlaces({ place }: Props) {
             <li key={sight.name}>
               <img src={sight.photo!.src} alt={sight.name} loading="lazy" />
               <h3>{sight.name}</h3>
-              {sight.km !== undefined && <p className="away">{away(sight.km, place.town ?? place.name)}</p>}
+              {sight.km !== undefined && <p className="away">{away(sight.km, town)}</p>}
               <Times hours={sight.hours} />
               {sight.text && <p>{sight.text}</p>}
-              <Links sight={sight} />
+              <Links sight={sight} town={town} />
               <p className="photo-credit">
                 <a href={sight.photo!.page}>Photo</a>: {sight.photo!.credit}
               </p>
@@ -157,7 +164,7 @@ export function NearbyPlaces({ place }: Props) {
                   <h4>{sight.name}</h4>
                   <Times hours={sight.hours} />
                   {sight.text && <p>{sight.text}</p>}
-                  <Links sight={sight} />
+                  <Links sight={sight} town={town} />
                 </li>
               ))}
             </ul>
@@ -175,9 +182,7 @@ export function NearbyPlaces({ place }: Props) {
                 <p className="away">{item.kind[0]!.toUpperCase() + item.kind.slice(1)}</p>
                 <Times hours={item.hours} />
                 <p className="links">
-                  <a href={onGoogle(item.name, item.at)}>
-                    Google Maps<span className="sr-only"> for {item.name}</span>
-                  </a>
+                  <GoogleLink name={item.name} near={town} />
                 </p>
               </li>
             ))}

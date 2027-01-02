@@ -1,0 +1,31 @@
+# Saves fresh places, opening times and places to eat in Firebase once a month.
+name: Update places
+on:
+  schedule: [{ cron: '23 20 1 * *' }]
+  workflow_dispatch:
+permissions: { contents: read, actions: write }
+concurrency: { group: update-places }
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env: { FIREBASE_SERVICE_ACCOUNT: '${{ secrets.FIREBASE_SERVICE_ACCOUNT }}' }
+    steps:
+      # GitHub switches a schedule off after 60 days without changes in the project. This starts the 60 days again.
+      - name: Keep the schedule on
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/update-places.yml/enable"
+      - name: Check the setup
+        id: setup
+        run: |
+          if [ -n "$FIREBASE_SERVICE_ACCOUNT" ]; then echo "ready=yes" >> "$GITHUB_OUTPUT"
+          else echo "::notice::FIREBASE_SERVICE_ACCOUNT is not set yet, so nothing was updated."; fi
+      - uses: actions/checkout@v4
+        if: steps.setup.outputs.ready
+      - uses: actions/setup-node@v4
+        if: steps.setup.outputs.ready
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+        if: steps.setup.outputs.ready
+      - run: node scripts/update-places.mjs
+        if: steps.setup.outputs.ready

@@ -1,0 +1,9 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Everyone may read a saved destination. Only the monthly update may write, and it does not use these rules.
+    match /places/{place} {
+      allow get: if true;
+    }
+  }
+}
