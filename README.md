@@ -13,4 +13,7 @@ Unsplash, whose licence allows free commercial use without a credit.
 shows one note with all sources, and a reason may only say what its sources say. They follow the usual yearly weather,
 so they need no regular updates. The Trincomalee photo must keep its visible credit.
 
+`src/destinations.ts` holds the page of each destination. It has no prices or opening times,
+because those change often.
+
 The first version of the site (Astro) is saved under the tag `v1-astro-site`.

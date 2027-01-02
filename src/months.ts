@@ -103,7 +103,7 @@ const rainyDays = {
 };
 
 /** Every place a month can suggest. Each needs a photo with the same id. */
-const spots = {
+export const spots = {
   coast: { name: 'South coast', station: 'colombo' },
   galle: { name: 'Galle', station: 'colombo' },
   hikkaduwa: { name: 'Hikkaduwa', station: 'colombo' },
@@ -159,8 +159,9 @@ export const sources = {
   },
 };
 
+export type SpotId = keyof typeof spots;
 type SourceId = keyof typeof sources;
-type Pick = [place: keyof typeof spots, reason: string, ...from: SourceId[]];
+type Pick = [place: SpotId, reason: string, ...from: SourceId[]];
 
 const list: { name: string; text: string; picks: Pick[] }[] = [
   {
@@ -320,6 +321,9 @@ type Photo = {
 
 const photos: Photo[] = [...places, trincomalee, ...morePhotos];
 
+export const photoOf = (id: SpotId) => photos.find((item) => item.id === id)!;
+export const rainyDaysOf = (id: SpotId) => rainyDays[spots[id].station];
+
 const weather = (days: number) => {
   const label = days <= 8 ? 'Usually dry' : days <= 13 ? 'Sun and rain' : 'Rain likely';
   return `${label}, about ${days} rainy days`;
@@ -332,8 +336,8 @@ export const months = list.map(({ name, text, picks }, index) => ({
     id,
     name: spots[id].name,
     reason,
-    weather: weather(rainyDays[spots[id].station][index]!),
-    photo: photos.find((place) => place.id === id)!,
+    weather: weather(rainyDaysOf(id)[index]!),
+    photo: photoOf(id),
   })),
 }));
 

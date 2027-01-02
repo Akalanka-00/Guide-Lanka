@@ -1,8 +1,14 @@
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type WheelEvent } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type WheelEvent } from 'react';
 import { flushSync } from 'react-dom';
+import { placeLink } from '../destinations';
+import type { SpotId } from '../months';
 import { places } from '../places';
 
-type Props = { index: number; onChange: (index: number) => void };
+type Props = {
+  index: number;
+  onChange: (index: number) => void;
+  onOpen: (event: MouseEvent<HTMLElement>, id: SpotId) => void;
+};
 
 /**
  * fade: photos cross-fade (auto-play, dots, navbar)
@@ -22,7 +28,7 @@ const TOUCHPAD_PAUSE = 160; // no movement for this long means the touchpad swip
 const count = places.length;
 const wrap = (index: number) => (index + count) % count;
 
-export function Carousel({ index, onChange }: Props) {
+export function Carousel({ index, onChange, onOpen }: Props) {
   // Hovering the dots or moving to them with the keyboard holds the current place.
   const [held, setHeld] = useState(false);
   const [loaded, setLoaded] = useState<ReadonlySet<string>>(new Set());
@@ -30,6 +36,8 @@ export function Carousel({ index, onChange }: Props) {
   const [swiped, setSwiped] = useState<{ index: number; step: number } | null>(null);
   const root = useRef<HTMLElement>(null);
   const drag = useRef<{ id: number; x: number; y: number; time: number; active: boolean } | null>(null);
+  // A swipe also ends with a click, which must not open the place.
+  const swipedNow = useRef(false);
   const touchpad = useRef({ x: 0, done: false, timer: 0 });
   const settleTimer = useRef(0);
   const place = places[index]!;
@@ -81,6 +89,7 @@ export function Carousel({ index, onChange }: Props) {
   };
 
   const onPointerDown = (event: PointerEvent) => {
+    swipedNow.current = false;
     if (!event.isPrimary || event.button !== 0) return;
     drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp, active: false };
   };
@@ -92,6 +101,7 @@ export function Carousel({ index, onChange }: Props) {
     if (!start.active) {
       if (Math.abs(x) < DRAG_START || Math.abs(x) < Math.abs(event.clientY - start.y)) return;
       start.active = true;
+      swipedNow.current = true;
       event.currentTarget.setPointerCapture(event.pointerId);
       window.clearTimeout(settleTimer.current);
       setPhase('drag');
@@ -145,6 +155,7 @@ export function Carousel({ index, onChange }: Props) {
         onPointerMove={onPointerMove}
         onPointerUp={endDrag}
         onPointerCancel={(event) => endDrag(event, true)}
+        onClick={(event) => !swipedNow.current && onOpen(event, place.id)}
       >
         {places.map((item, i) => {
           const side = i === wrap(index + 1) ? 1 : i === wrap(index - 1) ? -1 : 0;
@@ -176,7 +187,11 @@ export function Carousel({ index, onChange }: Props) {
         aria-live={held ? 'polite' : 'off'}
         style={{ '--from': `${swiped?.index === index ? swiped.step * 5 : 0}rem` } as CSSProperties}
       >
-        <h1>{place.name}</h1>
+        <h1>
+          <a href={placeLink(place.id)} onClick={(event) => onOpen(event, place.id)}>
+            {place.name}
+          </a>
+        </h1>
         <p>{place.text}</p>
       </div>
 

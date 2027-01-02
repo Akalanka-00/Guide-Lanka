@@ -6,7 +6,7 @@ export const unsplash = (user: string, photo: string) => ({ author: `@${user}`, 
 
 const list = [
   {
-    id: 'sigiriya',
+    id: 'sigiriya' as const,
     name: 'Sigiriya',
     text: 'Climb a giant rock to the ruins of a fifth-century palace.',
     alt: 'Sigiriya rock and the palace ruins on top, seen from the air above dark forest',
@@ -14,7 +14,7 @@ const list = [
     credit: unsplash('mike_swigunski', 'HKValBHChNM'),
   },
   {
-    id: 'ella',
+    id: 'ella' as const,
     name: 'Ella',
     text: 'Watch the blue train cross Nine Arch Bridge, deep in the jungle.',
     alt: 'A blue train crossing Nine Arch Bridge near Ella in golden light',
@@ -22,7 +22,7 @@ const list = [
     credit: unsplash('adamgoguru', 'Dw9dWTzzsUE'),
   },
   {
-    id: 'galle',
+    id: 'galle' as const,
     name: 'Galle',
     text: 'Walk the old fort walls above the sea as the sun goes down.',
     alt: 'People watching the sunset from the grassy walls of Galle Fort',
@@ -30,7 +30,7 @@ const list = [
     credit: unsplash('zoshuacolah', 'wU5nJW3vfC0'),
   },
   {
-    id: 'kandy',
+    id: 'kandy' as const,
     name: 'Kandy',
     text: 'Visit the temple that keeps the sacred tooth of the Buddha.',
     alt: 'Temple of the Tooth in Kandy, lit with small lights in the evening',
@@ -38,7 +38,7 @@ const list = [
     credit: unsplash('chathuraanuradha', '40uQmE9Zq8g'),
   },
   {
-    id: 'tea',
+    id: 'tea' as const,
     name: 'Nuwara Eliya',
     text: 'Cool mountain air and green tea hills in every direction.',
     alt: 'Rows of green tea bushes on a hillside, with a mountain under dark clouds behind',
@@ -46,7 +46,7 @@ const list = [
     credit: unsplash('insolitus', 'Fh4CAo8ba6c'),
   },
   {
-    id: 'yala',
+    id: 'yala' as const,
     name: 'Yala',
     text: 'Take a dawn safari in leopard country.',
     alt: 'A Sri Lankan leopard drinking at a waterhole and looking at the camera',
@@ -54,7 +54,7 @@ const list = [
     credit: unsplash('itsmepodda', 'MXY2UUe1C4g'),
   },
   {
-    id: 'coast',
+    id: 'coast' as const,
     name: 'South coast',
     text: 'Palm-covered hills, long beaches and warm blue water.',
     alt: 'Mirissa bay and its palm-covered headland from the air at sunset',

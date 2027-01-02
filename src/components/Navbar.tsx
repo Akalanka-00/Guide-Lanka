@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { pages } from '../pages';
 import { places } from '../places';
 
-type Props = { route: string; onPlace: (index: number) => void };
+type Props = { route: string; onHome: () => void; onPlace: (index: number) => void };
 
-export function Navbar({ route, onPlace }: Props) {
+export function Navbar({ route, onHome, onPlace }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [placesOpen, setPlacesOpen] = useState(false);
   const header = useRef<HTMLElement>(null);
@@ -36,7 +36,14 @@ export function Navbar({ route, onPlace }: Props) {
 
   return (
     <header className={menuOpen ? 'navbar is-open' : 'navbar'} ref={header}>
-      <a className="brand" href="#/" onClick={close}>
+      <a
+        className="brand"
+        href="#/"
+        onClick={() => {
+          close();
+          onHome();
+        }}
+      >
         Guide Lanka
       </a>
 

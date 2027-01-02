@@ -1,11 +1,14 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { currentMonth, months, sources } from '../months';
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
+import { placeLink } from '../destinations';
+import { months, sources, type SpotId } from '../months';
 
 const link = (id: keyof typeof sources, text = sources[id].name) => <a href={sources[id].url}>{text}</a>;
 
-type PickProps = { pick: (typeof months)[number]['picks'][number]; column: number };
+type Open = (event: MouseEvent<HTMLElement>, id: SpotId) => void;
+type PickProps = { pick: (typeof months)[number]['picks'][number]; column: number; onOpen: Open };
+type Props = { selected: number; onSelect: (month: number) => void; onOpen: Open };
 
-function PickCard({ pick: { name, reason, weather, photo }, column }: PickProps) {
+function PickCard({ pick: { id, name, reason, weather, photo }, column, onOpen }: PickProps) {
   const card = useRef<HTMLLIElement>(null);
   const [seen, setSeen] = useState(false);
 
@@ -25,17 +28,19 @@ function PickCard({ pick: { name, reason, weather, photo }, column }: PickProps)
 
   return (
     <li ref={card} className={seen ? 'is-seen' : undefined} style={{ '--column': column } as CSSProperties}>
-      <div className="photo">
-        <img
-          alt={photo.alt}
-          loading="lazy"
-          sizes="(max-width: 50rem) 100vw, 50vw"
-          srcSet={photo.srcSet}
-          src={photo.src}
-          style={{ objectPosition: photo.focus }}
-        />
-      </div>
-      <h3>{name}</h3>
+      <a href={placeLink(id)} onClick={(event) => onOpen(event, id)}>
+        <div className="photo">
+          <img
+            alt={photo.alt}
+            loading="lazy"
+            sizes="(max-width: 50rem) 100vw, 50vw"
+            srcSet={photo.srcSet}
+            src={photo.src}
+            style={{ objectPosition: photo.focus }}
+          />
+        </div>
+        <h3>{name}</h3>
+      </a>
       <p className="weather">{weather}</p>
       <p>{reason}</p>
       {photo.credit.licence && (
@@ -48,8 +53,7 @@ function PickCard({ pick: { name, reason, weather, photo }, column }: PickProps)
   );
 }
 
-export function MonthPicker() {
-  const [selected, setSelected] = useState(currentMonth);
+export function MonthPicker({ selected, onSelect, onOpen }: Props) {
   const month = months[selected]!;
 
   return (
@@ -67,7 +71,7 @@ export function MonthPicker() {
               name="month"
               aria-label={name}
               checked={index === selected}
-              onChange={() => setSelected(index)}
+              onChange={() => onSelect(index)}
             />
             <span aria-hidden="true">{name.slice(0, 3)}</span>
           </label>
@@ -79,7 +83,7 @@ export function MonthPicker() {
       <ul className="picks">
         {month.picks.map((pick, index) => (
           // The month is part of the key, so the photos open again when the month changes.
-          <PickCard key={`${month.name}-${pick.id}`} pick={pick} column={index % 3} />
+          <PickCard key={`${month.name}-${pick.id}`} pick={pick} column={index % 3} onOpen={onOpen} />
         ))}
       </ul>
 
