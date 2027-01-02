@@ -9,4 +9,7 @@ A website for people visiting Sri Lanka, built with React, TypeScript and Vite.
 `src/places.ts` holds the carousel places and the photo credits. The photos come from
 Unsplash, whose licence allows free commercial use without a credit.
 
+`src/months.ts` holds the best places for each month. They follow the usual yearly weather,
+so they need no regular updates. The Trincomalee photo must keep its visible credit.
+
 The first version of the site (Astro) is saved under the tag `v1-astro-site`.

@@ -63,10 +63,11 @@ const list = [
   },
 ];
 
-export const places = list.map((place) => ({
-  ...place,
-  src: file(place.id, 1600),
-  srcSet: [900, 1600, 2560].map((width) => `${file(place.id, width)} ${width}w`).join(', '),
-}));
+export const photo = (id: string, widths: number[]) => ({
+  src: file(id, widths[1]!),
+  srcSet: widths.map((width) => `${file(id, width)} ${width}w`).join(', '),
+});
+
+export const places = list.map((place) => ({ ...place, ...photo(place.id, [900, 1600, 2560]) }));
 
 export type Place = (typeof places)[number];

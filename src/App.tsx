@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Carousel } from './components/Carousel';
 import { ComingNext } from './components/ComingNext';
+import { MonthPicker } from './components/MonthPicker';
 import { Navbar } from './components/Navbar';
 import { pages } from './pages';
 
@@ -26,7 +27,16 @@ export function App() {
   return (
     <>
       <Navbar route={route} onPlace={showPlace} />
-      <main>{page ? <ComingNext page={page} /> : <Carousel index={slide} onChange={setSlide} />}</main>
+      <main>
+        {page ? (
+          <ComingNext page={page} />
+        ) : (
+          <>
+            <Carousel index={slide} onChange={setSlide} />
+            <MonthPicker />
+          </>
+        )}
+      </main>
     </>
   );
 }
